@@ -58,7 +58,7 @@ function CodeForm({ busy, error, clearError, connect }: { busy: boolean; error: 
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     // On a phone this would bring up the keyboard over the page before it has been read.
-    if (matchMedia('(pointer: fine)').matches) input.current?.focus();
+    if (matchMedia('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
   }, []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
