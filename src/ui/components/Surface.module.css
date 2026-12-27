@@ -1,0 +1,61 @@
+.surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--card-pad, 18px);
+  box-shadow: var(--shadow-md);
+}
+.muted { background: var(--surface-muted); box-shadow: none; }
+.leaf { border-radius: var(--leaf-cut); box-shadow: var(--shadow-lg); }
+.pressable {
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s, border-color 0.2s, background-color 0.2s;
+}
+.pressable:active { transform: scale(0.988); transition-duration: 0.08s; }
+@media (hover: hover) {
+  .pressable:hover {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+}
+@media (min-width: 760px) {
+  .surface { padding: var(--card-pad, 22px); }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xxl);
+  border: 1px solid var(--hero-edge);
+  padding: 24px;
+  color: var(--on-hero);
+  background:
+    radial-gradient(circle at 8% -6%, var(--hero-glow) 0%, rgb(200 255 120 / 0) 48%),
+    linear-gradient(160deg, var(--hero-start) 0%, var(--hero-end) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 54px -14px rgb(1 22 10 / 0.6), 0 2px 6px rgb(1 22 10 / 0.2);
+}
+.hero > * { position: relative; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--hero-chip);
+  color: var(--on-hero);
+  font-size: var(--t-caption);
+  font-weight: 600;
+}
+
+/* Farmland seen from above. */
+.pattern { position: absolute !important; inset: 0; overflow: hidden; direction: ltr; pointer-events: none; }
+.furrows { position: absolute; inset: -120% -60%; background-repeat: repeat; }
+.plots { display: flex; gap: 5px; }
+.plots > div { display: flex; flex-direction: column; gap: 5px; }
+.plot { position: relative; overflow: hidden; }

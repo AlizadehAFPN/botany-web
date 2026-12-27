@@ -1,0 +1,81 @@
+/* A chapter: its contents on one side, its tools on the other, and the text on paper between them. */
+.wide { --column: 1284px; }
+
+.top { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.badges { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.top h1 { max-width: 24em; font-size: calc(clamp(28px, 3.3vw, 44px) * (0.55 + 0.45 * var(--scale, 1))); line-height: 1.5; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 26px; }
+.meta > span:not([style]) { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-label); font-weight: 500; color: var(--ink-muted); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.paper { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 56px 20px 56px 20px; box-shadow: var(--shadow-lg); padding: 26px 20px 28px; }
+.text { max-width: 690px; margin-inline: auto; }
+.side { display: none; }
+
+@media (max-width: 759.98px) {
+  .paper { margin-inline: -10px; border-radius: 40px 16px 40px 16px; }
+}
+@container page (min-width: 640px) {
+  .paper { padding: 48px 48px 44px; }
+}
+@container page (min-width: 900px) {
+  .grid { grid-template-columns: 248px minmax(0, 1fr); }
+  .side { position: sticky; inset-block-start: 20px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100dvh - 40px); }
+  .paper { grid-column: 2; grid-row: 1; }
+}
+@container page (min-width: 1200px) {
+  .grid { grid-template-columns: 240px minmax(0, 1fr) 248px; }
+  /* The two cards of the side stand on the two sides of the paper. */
+  .side { display: contents; }
+  .side > * { position: sticky; inset-block-start: 20px; max-height: calc(100dvh - 40px); }
+  .tools { grid-column: 3; grid-row: 1; }
+}
+
+/* Contents: a stem that grows down to the part being read. */
+.toc { min-height: 0; display: flex; flex-direction: column; border-radius: 28px 12px 28px 12px; padding: 16px 8px 12px; overflow: hidden; }
+.tocTitle { display: flex; align-items: center; gap: 9px; padding: 0 12px 8px; }
+.tocTitle svg { color: var(--on-scene-accent); }
+.entries { position: relative; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-inline-start: 18px; }
+.stem { position: absolute; inset-block: 8px; inset-inline-start: 11px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ink-line) 45%, transparent); }
+.entry { position: relative; display: block; width: 100%; padding: 6px 10px; border-radius: 12px; font-size: 13.5px; line-height: 1.65; font-weight: 500; color: var(--ink-muted); transition: color 0.18s, background-color 0.18s; }
+.entry::before { content: ''; position: absolute; inset-inline-start: -11px; inset-block-start: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--toc-ground, rgb(34 66 42)); border: 2px solid var(--ink-faint); transition: background-color 0.25s, border-color 0.25s, border-radius 0.25s, transform 0.25s var(--ease-spring); }
+.entry[data-level='3'] { padding-inline-start: 24px; font-size: 12.5px; }
+.entry[data-level='3']::before { transform: scale(0.7); }
+.entry[data-passed]::before { background: var(--on-scene-accent); border-color: var(--on-scene-accent); }
+.entry[aria-current] { color: var(--ink); font-weight: 700; background: var(--glass-active); }
+.entry[aria-current]::before { background: var(--accent-bright); border-color: var(--accent-bright); border-radius: 2px 8px 2px 8px; transform: scale(1.5); }
+@media (hover: hover) { .entry:hover { color: var(--ink); background: var(--glass-hover); } }
+[data-paper] .entry { font-size: var(--t-label); padding-block: 9px; }
+[data-paper] .entry::before { inset-block-start: 16px; --toc-ground: var(--surface); }
+[data-paper] .entry[data-passed]::before { background: var(--primary); border-color: var(--primary); }
+[data-paper] .entry[aria-current] { background: var(--primary-soft); }
+@media (hover: hover) { [data-paper] .entry:hover { background: var(--surface-hover); } }
+
+.tools { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px 28px 12px 28px; }
+.tools hr { border: 0; height: 1px; margin-block: 4px; background: var(--ink-line); opacity: 0.6; }
+.note { padding-inline: 6px; font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+.size { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline-start: 6px; font-size: var(--t-label); font-weight: 600; white-space: nowrap; }
+.tools .size { font-size: var(--t-caption); }
+
+/* The end of the text: ask, mark it read, go on. */
+.end { display: flex; flex-direction: column; gap: 16px; margin-top: 30px; }
+.ways { display: grid; gap: 14px; }
+.way { display: flex; align-items: center; gap: 14px; height: 100%; }
+.go { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-muted); color: var(--primary); transition: transform 0.25s var(--ease-out), background-color 0.2s; }
+:is(a, button):hover > .way .go { transform: translateX(-4px); background: var(--primary-soft); }
+:is(a, button):hover > .way .back { transform: translateX(4px); }
+@container page (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+
+/* How far the chapter has been read: a line across the top of the window. */
+.line { position: fixed; z-index: 40; inset-block-start: 0; inset-inline: 0; height: 3px; pointer-events: none; }
+.line::after { content: ''; display: block; height: 100%; background: linear-gradient(to left, var(--on-scene-accent), var(--accent-bright)); border-radius: 0 0 0 3px; transform: scaleX(var(--read, 0)); transform-origin: right; }
+
+/* Where there is no room beside the paper: the tools in a bar at the foot of the window. */
+.dock { --glass: rgb(var(--shade) / 0.86); position: fixed; z-index: 25; inset-inline: 0; inset-block-end: calc(12px + env(safe-area-inset-bottom)); margin-inline: auto; width: min(520px, calc(100vw - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 99px; box-shadow: 0 18px 40px -12px rgb(1 22 10 / 0.7); }
+.dock > :first-child { flex: 1; min-width: 0; }
+.dock span { overflow: hidden; text-overflow: ellipsis; }
+.withDock { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+@container page (min-width: 900px) { .dock { display: none; } }
+.sheet { display: flex; flex-direction: column; gap: 14px; padding: 20px 14px 16px; }
+.sheet .size { padding-inline: 10px; }
+.sheet .entries { max-height: 52dvh; }

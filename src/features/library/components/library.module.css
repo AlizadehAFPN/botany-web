@@ -1,0 +1,98 @@
+/* A shelf: a back of dark wood in shade, and the board the books stand on. */
+.shelf { display: flex; flex-direction: column; gap: var(--gap); }
+.back { position: relative; display: flex; align-items: flex-end; padding: 34px 14px 0; border-radius: 28px 28px 0 0; border: 1px solid var(--glass-edge); border-bottom: 0; background: radial-gradient(ellipse 70% 90% at 50% 0%, rgb(255 226 160 / 0.16), transparent 70%), linear-gradient(to bottom, rgb(var(--shade) / 0.3) 0%, rgb(var(--shade) / 0.72) 100%), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 118px), color-mix(in srgb, var(--wood-deep) 62%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 14px 30px -14px rgb(0 0 0 / 0.5), inset 18px 0 30px -20px rgb(0 0 0 / 0.5), inset -18px 0 30px -20px rgb(0 0 0 / 0.5); }
+.slot { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.book { display: block; border-radius: 6px; }
+.board { position: relative; z-index: 1; height: 22px; margin-inline: -6px; border-radius: 3px 3px 6px 6px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.26) 0, rgb(255 255 255 / 0) 9px, rgb(0 0 0 / 0.28) 10px, rgb(0 0 0 / 0.06) 13px, rgb(0 0 0 / 0.24) 100%), repeating-linear-gradient(91deg, rgb(60 30 8 / 0.13) 0 3px, transparent 3px 11px, rgb(255 230 190 / 0.07) 11px 13px, transparent 13px 27px), var(--wood); box-shadow: 0 16px 26px -8px rgb(0 10 5 / 0.62), 0 2px 3px rgb(0 10 5 / 0.35); }
+.labels { display: flex; gap: 14px; padding: 16px 14px 0; }
+.label { width: 100%; max-width: 190px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
+.labelHead { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+
+/* A course in the library: its cover, with its volumes on a board along the foot of it. */
+.courses { display: grid; gap: calc(var(--gap) + 4px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); }
+.tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.course { overflow: hidden; display: flex; flex-direction: column; padding: 0; }
+.cover { position: relative; overflow: hidden; color: var(--on-hero); text-shadow: none; }
+.cover > * { position: relative; }
+.watermark { position: absolute !important; inset-inline-end: -10px; bottom: -24px; color: rgb(255 255 255 / 0.13); transform: rotate(-10deg); }
+.courseCover { flex: 1; min-height: 236px; padding: 20px 22px 0; display: flex; flex-direction: column; gap: 14px; }
+.courseTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.courseMain { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.courseTitles { flex: 1; min-width: 0; align-self: center; padding-bottom: 12px; }
+.covers { flex: none; display: flex; align-items: flex-end; gap: 7px; padding-inline: 4px; }
+.covers > * { transition: transform 0.4s var(--ease-out); box-shadow: 4px 3px 10px rgb(0 10 5 / 0.45); border-radius: 2px; }
+.course:hover .covers > *:nth-child(1) { transform: translateY(-5px); }
+.course:hover .covers > *:nth-child(2) { transform: translateY(-5px); transition-delay: 0.04s; }
+.course:hover .covers > *:nth-child(3) { transform: translateY(-5px); transition-delay: 0.08s; }
+.course:hover .covers > *:nth-child(4) { transform: translateY(-5px); transition-delay: 0.12s; }
+.courseBoard { height: 11px; margin-inline: -22px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 5px, rgb(0 0 0 / 0.3) 5px, rgb(0 0 0 / 0.12)), var(--wood); }
+.courseBody { display: flex; flex-direction: column; gap: 10px; padding: 16px 22px 18px; }
+.line { display: flex; align-items: center; gap: 14px; }
+.emblem { position: relative; overflow: hidden; display: grid; place-items: center; flex: none; color: #fff; text-shadow: none; }
+.emblem > svg { position: relative; }
+
+/* A volume's own page. */
+.bookHead { display: flex; align-items: center; gap: 34px; margin-bottom: 14px; }
+.bookHead > :first-child { flex: none; }
+.bookTitles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.bookMeter { display: flex; align-items: center; gap: 16px; max-width: 460px; margin-top: 12px; }
+.bookGrid { display: grid; gap: var(--gap); }
+.bookGrid > div { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+@container page (max-width: 899.98px) {
+  .bookSide { display: contents !important; }
+  .bookParts { order: 1; }
+  .bookSide > * { order: 0; }
+  .bookSide > .last { order: 2; }
+}
+@container page (min-width: 900px) {
+  .bookGrid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+  .bookSide { position: sticky; top: 24px; }
+}
+@media (max-width: 759.98px) {
+  .bookHead { gap: 20px; align-items: flex-start; }
+  /* Too narrow for a name beside its books: the name over them. */
+  .courseMain { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 14px; }
+  .courseTitles { flex: none; align-self: stretch; padding-bottom: 0; }
+  .covers { align-self: flex-end; }
+}
+
+.study { display: flex; flex-direction: column; gap: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions > * { flex: 1 1 auto; }
+.section { display: flex; flex-direction: column; gap: 12px; }
+
+/* Chapters along a stem: a leaf opens at each one that has been read. */
+.stemList { padding: 8px 10px; }
+.chapter { position: relative; display: flex; align-items: center; gap: 16px; padding-inline: 12px 14px; border-radius: 16px; transition: background-color 0.16s; }
+.chapter:hover { background: var(--surface-hover); }
+.chapter:active { background: var(--surface-muted); }
+.stem { align-self: stretch; flex: none; width: 28px; display: flex; flex-direction: column; align-items: center; }
+.stem::before { content: ''; width: 2px; height: 17px; background: var(--above, transparent); }
+.stem::after { content: ''; width: 2px; flex: 1; background: var(--below, transparent); }
+.node { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--surface); transition: transform 0.25s var(--ease-spring), border-color 0.2s; }
+.chapter:hover .node { transform: scale(1.12); border-color: var(--tint); }
+.read { background: var(--tint); border-color: var(--tint); color: var(--surface); }
+.next { border-color: var(--tint); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tint) 16%, transparent); }
+.next::after { content: ''; width: 10px; height: 10px; border-radius: 1px 7px 1px 7px; background: var(--tint); }
+.chapterText { flex: 1; min-width: 0; padding-block: 13px; }
+.chapterText > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chevron { color: var(--text-faint); transition: transform 0.2s var(--ease-out); }
+.chapter:hover .chevron { transform: translateX(-4px) scaleX(-1) !important; color: var(--tint); }
+
+.reading { display: flex; align-items: center; gap: 16px; }
+.go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: var(--on-primary); }
+
+.stats { display: flex; }
+.stats > div { flex: 1; padding-inline: 14px; }
+.stats > div + div { border-inline-start: 1px solid rgb(255 255 255 / 0.18); }
+.partCover { display: flex; flex-direction: column; gap: 18px; padding: 26px; border-radius: var(--radius-xxl); box-shadow: var(--shadow-lg); }
+
+/* How far cards have grown: one bar in three parts. */
+.growth { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-muted); }
+.growth > span { min-width: 6px; border-radius: 3px; transition: flex-grow 0.6s var(--ease-out); }
+.stages { display: flex; gap: 10px; }
+.stages > div { flex: 1; min-width: 0; }
+
+/* A card beside a section: level with the section's own card, under its header. */
+@container page (min-width: 900px) { .level { margin-top: 47px; } }

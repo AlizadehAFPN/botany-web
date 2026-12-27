@@ -1,0 +1,56 @@
+/* Everything is sized in em, so the reading size scales the whole of it. */
+.rich { display: flex; flex-direction: column; gap: 1em; font-size: calc(var(--t-reading) * var(--scale, 1)); line-height: var(--l-reading); color: var(--ink); min-width: 0; overflow-wrap: break-word; }
+.compact { font-size: calc(var(--t-body) * var(--scale, 1)); line-height: var(--l-body); gap: 0.55em; }
+
+.h1 { font-size: 1.42em; line-height: 1.6; font-weight: 800; margin-top: 0.5em; }
+.h2 { position: relative; display: flex; align-items: flex-start; gap: 0.55em; font-size: 1.22em; line-height: 1.6; font-weight: 800; margin-top: 1em; }
+.h2::before { content: ''; flex: none; width: 0.64em; height: 0.64em; margin-top: 0.52em; border-radius: 0.1em 0.54em 0.1em 0.54em; background: var(--ink-mark); }
+.h2:dir(ltr)::before { border-radius: 0.54em 0.1em 0.54em 0.1em; }
+.h3 { font-size: 1.05em; font-weight: 700; color: var(--primary-strong); margin-top: 0.35em; }
+.h4 { font-size: 0.94em; font-weight: 700; color: var(--ink-muted); margin-top: 0.25em; }
+.compact .heading { font-size: 1.12em; font-weight: 700; color: var(--ink); margin-top: 0; }
+.compact .h2::before { display: none; }
+.rich > .heading:first-child { margin-top: 0; }
+
+.list { display: flex; flex-direction: column; gap: 0.45em; }
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6em; }
+.itemBody { display: flex; flex-direction: column; gap: 0.38em; min-width: 0; }
+.marker { display: flex; align-items: center; justify-content: center; height: 1.86em; min-width: 0.7em; color: var(--accent-here, var(--ink-mark)); }
+.compact .marker { height: 1.76em; }
+.bullet { width: 0.38em; height: 0.38em; background: currentColor; border-radius: 0.06em 0.22em 0.06em 0.22em; transform: rotate(45deg); }
+.number { display: grid; place-items: center; min-width: 1.86em; height: 1.86em; padding-inline: 0.3em; border-radius: 99px; font-size: 0.74em; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; background: color-mix(in srgb, currentColor 14%, transparent); }
+
+.quote { display: flex; flex-direction: column; gap: 0.5em; padding: 0.7em 1em; border-inline-start: 3px solid var(--accent-bright); border-radius: var(--radius-sm); background: var(--surface-muted); font-size: 0.93em; }
+
+.callout { --tone: var(--info); --ground: var(--info-soft); --accent-here: var(--tone); display: flex; flex-direction: column; gap: 0.55em; padding: 0.95em 1.05em 1.05em; border-radius: 18px; background: var(--ground); border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent); border-inline-start: 4px solid var(--tone); font-size: 0.95em; line-height: 1.8; }
+.compact .callout { font-size: 1em; }
+.calloutTitle { display: flex; align-items: center; gap: 0.55em; color: var(--tone); font-weight: 700; font-size: 0.93em; }
+.calloutIcon { display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 0.6em; background: color-mix(in srgb, var(--tone) 16%, transparent); flex: none; }
+.calloutTag { flex: none; padding: 0.1em 0.75em; border-radius: 99px; font-size: 0.86em; font-weight: 600; background: color-mix(in srgb, var(--tone) 14%, transparent); }
+
+.code { overflow-x: auto; padding: 1em; border-radius: var(--radius-md); background: var(--code); font: 0.84em/1.75 var(--mono); white-space: pre; }
+.inlineCode { font-family: var(--mono); font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 0.35em; background: var(--code); }
+.link { color: var(--info); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+
+.tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.86em; line-height: 1.75; }
+.table th, .table td { min-width: 7.4em; padding: 0.65em 0.95em; text-align: start; vertical-align: top; }
+.table[data-few] th, .table[data-few] td { min-width: 10em; }
+.table th { background: var(--primary-soft); color: var(--primary-strong); font-weight: 700; }
+.table th + th, .table td + td { border-inline-start: 1px solid var(--border); }
+.table tbody tr + tr td { border-top: 1px solid var(--border); }
+.table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-muted) 62%, transparent); }
+
+.figure { display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.picture { position: relative; display: block; width: 100%; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--border); cursor: zoom-in; transition: box-shadow 0.25s, transform 0.25s var(--ease-out); }
+.picture img { width: 100%; height: auto; }
+.expand { position: absolute; inset-block-end: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / 0.5); opacity: 0.75; transition: opacity 0.2s, transform 0.2s; }
+@media (hover: hover) { .picture:hover { box-shadow: var(--shadow-md); } .picture:hover .expand { opacity: 1; transform: scale(1.08); } }
+.caption { font-size: calc(var(--t-caption) * var(--scale, 1)); line-height: 1.7; color: var(--ink-muted); text-align: center; max-width: 60ch; }
+
+/* A place opened at: a light behind it that fades. It reaches past the text without moving it. */
+.focused { position: relative; margin: -0.45em -0.75em; padding: 0.45em 0.75em; border-radius: 14px; }
+.focused:not(.item) { display: flex; flex-direction: column; gap: inherit; }
+.focused::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent-bright) 24%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-bright) 40%, transparent); opacity: 0; animation: glow 4.6s ease-out; pointer-events: none; }
+.focused > * { position: relative; }
+@keyframes glow { 0%, 42% { opacity: 1; } 100% { opacity: 0; } }

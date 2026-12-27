@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.claude/
+*.tsbuildinfo
+.DS_Store
+*.log
+
+# Never keep credentials here.
+.env*
+.dev.vars*
+
+# Course content belongs to its authors and stays on the sync server: never commit it here.
+/content/
+src/catalog/generated/

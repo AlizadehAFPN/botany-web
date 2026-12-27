@@ -1,0 +1,247 @@
+/*
+ * Design tokens: every color, size and shadow of the site comes from here.
+ *
+ * The look is "the forest", as in the phone app: every page sits in front of a photograph of a
+ * wood. Cards are clean paper laid over it, actions are the vivid green of new leaves, and
+ * sunlight gold marks the highlights. The dark theme is the same forest at dusk.
+ *
+ * Text and marks take the `--ink-*` colors, which follow where they stand: on paper
+ * (`data-paper`), or straight on the photograph (`data-scene`), where they turn light.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #f5f8f0;
+  --surface: #fefffb;
+  --surface-muted: #ebf2e4;
+  --surface-hover: #f4f8ee;
+  /* What stands up from a muted ground: the chosen segment, a stepper's buttons. */
+  --raised: #fefffb;
+  --border: #dfe9d6;
+  --border-strong: #c3d3b8;
+
+  --text: #14241a;
+  --text-muted: #526356;
+  --text-faint: #74867a;
+
+  --primary: #0a8a43;
+  --primary-strong: #066b33;
+  --primary-soft: #d5f3dc;
+  --on-primary: #fafff6;
+
+  --accent: #96690a;
+  --accent-bright: #edb33f;
+  --accent-soft: #f8ecc9;
+  --accent-ink: #2b2006;
+
+  --clay: #a8553a;
+  --clay-soft: #f5e1d8;
+  --success: #1f8a4c;
+  --success-soft: #d9f2e0;
+  --warning: #a96b12;
+  --warning-soft: #f8eacb;
+  --danger: #b8463a;
+  --danger-soft: #f8dfd9;
+  --info: #2a6c8c;
+  --info-soft: #dbebf2;
+  --lecture: #7a4e9e;
+  --lecture-soft: #eee4f6;
+
+  --code: #ebf2e4;
+  --overlay: rgba(4, 18, 10, 0.62);
+
+  --hero-start: rgba(14, 150, 72, 0.88);
+  --hero-end: rgba(3, 48, 24, 0.86);
+  --hero-glow: rgba(214, 255, 122, 0.34);
+  --hero-edge: rgba(255, 255, 255, 0.26);
+  --on-hero: #fbfff4;
+  --on-hero-muted: rgba(251, 255, 244, 0.8);
+  --hero-line: rgba(251, 255, 244, 0.09);
+  --hero-chip: rgba(251, 255, 244, 0.16);
+  --hero-ink: #06461f;
+
+  --on-scene: #fcfff5;
+  --on-scene-muted: rgba(252, 255, 245, 0.86);
+  --on-scene-accent: #c9f78a;
+  /* The deep green laid over the photograph where it must recede. As numbers, for rgb(… / alpha). */
+  --shade: 3 32 15;
+  --scene-track: rgba(252, 255, 245, 0.36);
+
+  --glass: rgb(5 38 19 / 0.62);
+  --glass-edge: rgba(252, 255, 245, 0.16);
+  --glass-hover: rgba(252, 255, 245, 0.1);
+  --glass-active: rgba(252, 255, 245, 0.17);
+
+  /* The board of a shelf: warm wood. */
+  --wood-top: #b98a5e;
+  --wood: #94643e;
+  --wood-deep: #5e3a20;
+
+  --shadow-sm: 0 1px 2px rgb(11 42 22 / 0.06), 0 6px 18px -8px rgb(1 22 10 / 0.24);
+  --shadow-md: 0 2px 4px rgb(11 42 22 / 0.06), 0 16px 36px -14px rgb(1 22 10 / 0.36);
+  --shadow-lg: 0 3px 8px rgb(11 42 22 / 0.07), 0 30px 64px -22px rgb(1 22 10 / 0.5);
+  --shadow-inner: 0 1px 2px rgb(11 42 22 / 0.1), 0 1px 1px rgb(11 42 22 / 0.05);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-xxl: 32px;
+  --radius-pill: 999px;
+
+  /* A sheet cut like a leaf: two full corners, two tight ones. */
+  --leaf-cut: 44px 16px 44px 16px;
+
+  --font: 'Vazirmatn Variable', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type. Persian script needs a generous line height. */
+  --t-caption: 12.5px;
+  --l-caption: 1.62;
+  --t-label: 14px;
+  --l-label: 1.58;
+  --t-body: 15.5px;
+  --l-body: 1.76;
+  --t-reading: 17px;
+  --l-reading: 1.86;
+  --t-title: 18px;
+  --l-title: 1.64;
+  --t-headline: 23px;
+  --l-headline: 1.56;
+  --t-display: 33px;
+  --l-display: 1.45;
+  --t-hero: 48px;
+  --l-hero: 1.3;
+
+  --pad: 18px;
+  --gap: 16px;
+
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--primary);
+}
+
+@media (min-width: 760px) {
+  :root {
+    --t-caption: 13px;
+    --t-label: 14.5px;
+    --t-body: 16px;
+    --t-reading: 18.5px;
+    --t-title: 19px;
+    --t-headline: 25px;
+    --t-display: 40px;
+    --t-hero: 56px;
+    --pad: 28px;
+    --gap: 20px;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #07120c;
+  --surface: #0e1b14;
+  --surface-muted: #17281e;
+  --surface-hover: #132219;
+  --raised: #2a4535;
+  --border: #1f3327;
+  --border-strong: #2f4b3b;
+
+  --text: #eaf3e8;
+  --text-muted: #a3b5a6;
+  --text-faint: #7d9182;
+
+  --primary: #45db80;
+  --primary-strong: #7beba6;
+  --primary-soft: #113a22;
+  --on-primary: #03200e;
+
+  --accent: #edbe66;
+  --accent-bright: #edbe66;
+  --accent-soft: #372b12;
+
+  --clay: #e29a7e;
+  --clay-soft: #3a2219;
+  --success: #5fd38c;
+  --success-soft: #123222;
+  --warning: #e6b45e;
+  --warning-soft: #382b11;
+  --danger: #ef8a7c;
+  --danger-soft: #3d1f1b;
+  --info: #80bfdd;
+  --info-soft: #15303d;
+  --lecture: #c7a7e6;
+  --lecture-soft: #2b2237;
+
+  --code: #17281e;
+  --overlay: rgba(0, 4, 2, 0.7);
+
+  --hero-start: rgba(16, 120, 62, 0.78);
+  --hero-end: rgba(2, 26, 14, 0.86);
+  --hero-glow: rgba(160, 255, 150, 0.22);
+  --hero-edge: rgba(190, 255, 210, 0.2);
+  --on-hero: #f4fbef;
+  --on-hero-muted: rgba(244, 251, 239, 0.78);
+  --hero-line: rgba(244, 251, 239, 0.07);
+  --hero-chip: rgba(244, 251, 239, 0.13);
+  --hero-ink: #05391b;
+
+  --on-scene: #f4fbef;
+  --on-scene-muted: rgba(244, 251, 239, 0.82);
+  --on-scene-accent: #9df0a8;
+  --shade: 1 13 6;
+  --scene-track: rgba(244, 251, 239, 0.26);
+
+  --glass: rgb(4 20 11 / 0.72);
+  --glass-edge: rgba(190, 255, 210, 0.13);
+  --glass-hover: rgba(244, 251, 239, 0.07);
+  --glass-active: rgba(244, 251, 239, 0.12);
+
+  --wood-top: #6f4d32;
+  --wood: #4d3220;
+  --wood-deep: #2a1a0f;
+
+  --shadow-sm: 0 6px 18px -8px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 16px 36px -14px rgb(0 0 0 / 0.62);
+  --shadow-lg: 0 30px 64px -22px rgb(0 0 0 / 0.75);
+  --shadow-inner: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+:root,
+[data-paper] {
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --ink-faint: var(--text-faint);
+  --ink-primary: var(--primary);
+  --ink-accent: var(--accent);
+  --ink-success: var(--success);
+  --ink-line: var(--border-strong);
+  --ink-mark: var(--primary);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+[data-scene],
+[data-glass] {
+  --ink: var(--on-scene);
+  --ink-muted: var(--on-scene-muted);
+  --ink-faint: var(--on-scene-muted);
+  --ink-primary: var(--on-scene-accent);
+  --ink-accent: var(--accent-bright);
+  --ink-success: var(--on-scene-accent);
+  --ink-line: var(--on-scene);
+  --ink-mark: var(--on-scene-accent);
+  color: var(--ink);
+}
+/* Lifts light text off the leaves behind it. */
+[data-scene] {
+  text-shadow: 0 1px 7px rgb(1 22 10 / 0.72);
+}
+[data-glass] {
+  text-shadow: none;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35);
+  backdrop-filter: blur(26px) saturate(1.35);
+  border: 1px solid var(--glass-edge);
+}

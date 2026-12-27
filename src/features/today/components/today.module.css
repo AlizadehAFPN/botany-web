@@ -1,0 +1,87 @@
+/* «برگِ امروز»: the day's sheet. */
+.leaf { display: flex; flex-direction: column; gap: 22px; overflow: hidden; }
+.leaf::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px 260px at 100% 0%, color-mix(in srgb, var(--accent-bright) 20%, transparent), transparent 70%), radial-gradient(420px 300px at 0% 100%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%); }
+.leaf > * { position: relative; }
+.waiting { min-height: 520px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mark { display: flex; align-items: center; flex: none; gap: 9px; color: var(--primary); white-space: nowrap; }
+.mark::before { content: ''; width: 14px; height: 14px; border-radius: 2px 11px 2px 11px; background: currentColor; }
+.exam { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 13px; border-radius: 99px; font-size: var(--t-caption); font-weight: 700; transition: background-color 0.18s, border-color 0.18s; background: var(--accent-soft); color: var(--accent); }
+.exam:hover { background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent-bright)); }
+.unset { background: none; border: 1px solid var(--border-strong); color: var(--text-muted); }
+.unset:hover { background: var(--surface-hover); color: var(--text); }
+.now { display: flex; align-items: center; gap: 26px; }
+.nowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.title { font-size: clamp(24px, 3.1cqw + 14px, 34px); line-height: 1.5; }
+.steps { display: flex; flex-direction: column; gap: 4px; margin-inline: -10px; }
+.step { display: flex; align-items: center; gap: 14px; padding: 9px 10px; border-radius: 16px; transition: background-color 0.16s; }
+a.step:hover { background: var(--surface-hover); }
+.step > svg { color: var(--text-faint); transition: transform 0.2s var(--ease-out); }
+a.step:hover > svg { transform: translateX(-4px) scaleX(-1) !important; color: var(--primary); }
+.stepMark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); color: var(--on-primary); }
+.done { background: var(--primary); border-color: var(--primary); }
+.current { border-color: var(--primary); background: var(--primary-soft); }
+.current::after { content: ''; width: 10px; height: 10px; border-radius: 1px 7px 1px 7px; background: var(--primary); }
+.idle { border-style: dashed; }
+
+/* This week, a leaf a day. */
+.week { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: -8px -10px; padding: 8px 10px; border-radius: 16px; transition: background-color 0.16s; }
+.week:hover { background: var(--surface-hover); }
+.weekDays { flex: 1; max-width: 340px; display: flex; justify-content: space-between; }
+.weekDay { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: var(--t-caption); line-height: 1.5; color: var(--text-faint); }
+.weekLeaf { width: 24px; height: 24px; border-radius: 3px 17px 3px 17px; }
+.weekToday { color: var(--text); font-weight: 700; }
+.weekToday .weekLeaf { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-bright); }
+.streak { display: flex; align-items: center; gap: 6px; font-size: var(--t-label); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.streakOn { color: var(--accent); }
+
+/* The days ahead: a stalk a day. */
+.ahead { display: flex; flex-direction: column; gap: 16px; min-height: 372px; }
+.aheadHead { display: flex; align-items: center; gap: 14px; }
+.total { display: flex; align-items: baseline; gap: 6px; }
+.stalks { display: flex; gap: 4px; }
+.stalkDay { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px 7px; border-radius: 16px; transition: background-color 0.18s; }
+.stalkDay:hover { background: var(--surface-hover); }
+.stalkDay[aria-pressed='true'] { background: var(--surface-muted); }
+.plot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 138px; font-weight: 700; font-size: var(--t-label); line-height: 1.7; font-variant-numeric: tabular-nums; }
+.stalk { width: 30px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; border-radius: 4px 17px 3px 3px; transform-origin: bottom; animation: grow 0.55s var(--ease-out) backwards; }
+@keyframes grow { from { height: 0; } }
+.stalk > span { min-height: 3px; transition: filter 0.18s; }
+.stalkDay:hover .stalk > span { filter: brightness(1.08) saturate(1.1); }
+.none { width: 30px; height: 3px; border-radius: 2px; background: var(--border-strong); }
+.dayName { display: flex; flex-direction: column; align-items: center; font-size: var(--t-caption); line-height: 1.55; font-weight: 500; color: var(--text-muted); }
+.dayName small { font-size: inherit; color: var(--text-faint); }
+.stalkDay[aria-pressed='true'] .dayName { color: var(--text); font-weight: 700; }
+.dayName svg { margin-block: 3px; color: var(--accent); }
+.detail { display: flex; flex-direction: column; gap: 3px; padding: 12px 18px; border-radius: 18px; background: var(--surface-muted); }
+.detailHead { display: flex; align-items: center; gap: 10px; }
+.parts { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+.parts > span { display: flex; align-items: center; gap: 7px; font-size: var(--t-caption); font-weight: 500; color: var(--text-muted); }
+.parts i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* «قفسهٔ من»: every course as a small shelf of its volumes. */
+.shelves { padding: 8px 10px; }
+.shelf { display: flex; align-items: center; gap: 18px; padding: 14px 12px; border-radius: 18px; transition: background-color 0.18s; }
+.shelf + .shelf { margin-top: 1px; box-shadow: 0 -1px 0 -0px var(--border); }
+.shelf:hover { background: var(--surface-hover); }
+.miniShelf { flex: none; }
+.miniCovers { display: flex; align-items: flex-end; gap: 4px; min-width: 104px; padding-inline: 6px; justify-content: center; }
+.miniCovers > * { transition: transform 0.35s var(--ease-out); }
+.shelf:hover .miniCovers > *:nth-child(1) { transform: translateY(-4px); }
+.shelf:hover .miniCovers > *:nth-child(2) { transform: translateY(-4px); transition-delay: 0.04s; }
+.shelf:hover .miniCovers > *:nth-child(3) { transform: translateY(-4px); transition-delay: 0.08s; }
+.miniBoard { height: 6px; border-radius: 2px 2px 3px 3px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.25), transparent 50%, rgb(0 0 0 / 0.22)), var(--wood); box-shadow: 0 4px 8px -3px rgb(0 10 5 / 0.45); }
+.shelfText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tag { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 56px; padding: 6px 10px; border-radius: 4px 18px 4px 18px; background: var(--accent-bright); color: var(--accent-ink); line-height: 1.45; font-size: var(--t-caption); font-weight: 600; }
+.tag b { font-size: var(--t-title); font-weight: 800; }
+.chevron { color: var(--text-faint); }
+
+@media (max-width: 759.98px) {
+  .leaf { gap: 18px; }
+  .now { gap: 18px; }
+  .stalk, .none { width: 24px; }
+  .plot { height: 118px; }
+  .weekLeaf { width: 21px; height: 21px; }
+  .shelf { gap: 14px; padding: 12px 8px; }
+  .miniCovers { min-width: 88px; padding-inline: 4px; }
+}

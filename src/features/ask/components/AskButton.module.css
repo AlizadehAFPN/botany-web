@@ -1,0 +1,7 @@
+.pill { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 18px; border-radius: 99px; font-weight: 700; font-size: var(--t-label); white-space: nowrap; color: var(--on-scene); background: var(--glass); border: 1px solid var(--glass-edge); text-shadow: none; -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); transition: background-color 0.2s, border-color 0.2s, transform 0.15s; flex: none; }
+.pill svg { color: var(--on-scene-accent); }
+.pill:active { transform: scale(0.97); }
+.pill:hover { background: color-mix(in srgb, var(--glass) 78%, var(--on-scene-accent)); }
+.open { background: var(--on-scene-accent); color: var(--hero-ink); border-color: transparent; }
+.open svg { color: inherit; }
+.open:hover { background: color-mix(in srgb, var(--on-scene-accent) 86%, #fff); }

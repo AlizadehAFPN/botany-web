@@ -1,0 +1,8 @@
+.panel { position: fixed; z-index: 40; inset-block: 16px; inset-inline-end: 16px; width: 420px; display: flex; flex-direction: column; border-radius: var(--radius-xxl); overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); animation: slide 0.38s var(--ease-out); }
+@keyframes slide { from { opacity: 0; transform: translateX(-36px); } }
+.head { display: flex; align-items: center; gap: 8px; padding: 10px 18px 10px 10px; border-bottom: 1px solid var(--border); }
+.head > :first-child { color: var(--primary); }
+@media (max-width: 759.98px) {
+  .panel { inset: 0; width: auto; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); animation-name: up; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+}

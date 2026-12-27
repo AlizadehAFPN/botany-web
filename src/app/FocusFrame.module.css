@@ -1,0 +1,25 @@
+/* One thing at a time: a card, a question. A quiet bar above, the choices at the foot, the forest around. */
+.frame { min-height: 100dvh; display: flex; flex-direction: column; }
+.bar { position: sticky; z-index: 20; inset-block-start: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 780px) minmax(0, 1fr); align-items: center; gap: 20px; padding: calc(16px + env(safe-area-inset-top)) var(--pad) 12px; }
+.bar::before { content: ''; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgb(var(--shade) / 0.9), rgb(var(--shade) / 0.66) 62%, transparent); opacity: 0; transition: opacity 0.25s; }
+.stuck::before { opacity: 1; }
+.start { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.middle { min-width: 0; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; width: 100%; max-width: calc(780px + 2 * var(--pad)); margin-inline: auto; padding: 12px var(--pad) 26px; }
+.top { justify-content: flex-start; padding-top: clamp(12px, 9dvh, 120px); }
+.aside { position: fixed; z-index: 10; inset-block-start: 92px; inset-inline-start: var(--pad); width: min(264px, calc((100vw - 780px) / 2 - 2 * var(--pad))); }
+@media (max-width: 1279.98px) { .aside { display: none; } }
+.foot { position: sticky; z-index: 15; inset-block-end: 0; padding: 8px var(--pad) calc(22px + env(safe-area-inset-bottom)); }
+.foot::before { content: ''; position: absolute; inset: -34px 0 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(var(--shade) / 0.92), rgb(var(--shade) / 0.72) 58%, transparent); }
+.foot > div { max-width: 780px; margin-inline: auto; }
+
+@media (max-width: 1080px) {
+  .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .middle { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 759.98px) {
+  .bar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+  .body { padding: 10px 14px 20px; justify-content: flex-start; }
+  .foot { padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); }
+}
