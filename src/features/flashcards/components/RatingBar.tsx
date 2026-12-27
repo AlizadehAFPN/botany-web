@@ -29,7 +29,7 @@ export const ratingOptions = (practice: boolean) => (practice ? PRACTICE_RATINGS
 export function RatingBar({ preview, now = 0, practice = false, hint, onRate }: RatingBarProps) {
   return (
     <div className={styles.rating}>
-      <Text as="p" variant="label" weight="medium" color="muted" center>
+      <Text as="p" variant="label" weight="medium" center className="on-photo">
         {hint ?? t.review.howWell}
       </Text>
       <div className={styles.rates}>

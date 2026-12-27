@@ -173,7 +173,7 @@ export const SELF_GRADES: readonly { value: SelfGrade; color: string; ground: st
 function WriteFirst({ label, icon, onOpen }: { label: string; icon: IconName; onOpen?: () => void }) {
   return (
     <div className={styles.write}>
-      <Text as="p" color="muted">
+      <Text as="p" variant="label" className="on-photo">
         <Icon name="pencil-outline" size={18} />
         {t.exam.keyHint}
       </Text>
@@ -197,7 +197,7 @@ function OpenBody({ item, response, onChange, mode, revealed, onReveal }: QuizIt
         </Text>
         <RichContent blocks={item.answer} scale={scale} compact />
       </div>
-      <Text as="p" variant="label" weight="medium" color="muted" center>
+      <Text as="p" variant="label" weight="medium" center className="on-photo">
         {t.exam.selfGradePrompt}
       </Text>
       <div className={styles.row} role="radiogroup" aria-label={t.exam.selfGradePrompt}>
