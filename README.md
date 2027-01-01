@@ -1,8 +1,8 @@
 # Botany on the web
 
-The web version of the Botany study app: course notes, spaced-repetition flashcards, written exams
-graded out of 20, search, and questions about the notes. It keeps the same progress as the phone
-app, through the same sync server.
+The web version of the Botany study app: course notes, spaced-repetition flashcards, written and
+multiple-choice exams graded out of 20, search, and questions about the notes. It keeps the same
+progress as the phone app, through the same sync server.
 
 This repository holds the site only. Courses, cards and pictures are not in it: they come from the
 sync server after someone connects with their own sync code.

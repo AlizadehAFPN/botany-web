@@ -38,7 +38,7 @@ button.option:active { transform: scale(0.99); }
 .model { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 8px 20px 20px 8px; border: 1px solid var(--border); border-inline-start: 4px solid var(--edge, var(--border-strong)); background: var(--surface); color: var(--text); text-shadow: none; }
 [dir='rtl'] .model { border-radius: 20px 8px 8px 20px; }
 .inCard .model, .model.tint { background: var(--ground, var(--surface-muted)); }
-.feedback { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-shadow: none; animation: rise-in 0.3s var(--ease-out); }
+.feedback { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-shadow: none; animation: rise-in 0.3s var(--ease-out); scroll-margin-block-end: calc(110px + env(safe-area-inset-bottom)); }
 .inCard .feedback { background: var(--surface-muted); border: 0; }
 
 /* While the exam runs. */

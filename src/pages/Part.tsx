@@ -39,6 +39,7 @@ export function PartPage() {
   const art = courseArt(course);
   const title = part.title ?? course.title;
   const cards = part.chapters.reduce((sum, chapter) => sum + chapter.cardIds.length, 0);
+  const questions = part.chapters.reduce((sum, chapter) => sum + chapter.questionIds.length, 0);
   // The part's next chapter: the one the course sends the reader to when it is in this part,
   // otherwise the part's first one not marked as read, wherever the rest of the course stands.
   const nextId = chapterIds.includes(courseNext ?? '')
@@ -71,7 +72,9 @@ export function PartPage() {
               <CoverStats
                 stats={[
                   { label: t.library.stats.chapters, value: faDigits(part.chapters.length) },
-                  { label: t.library.stats.cards, value: faDigits(cards) },
+                  cards === 0 && questions > 0
+                    ? { label: t.library.stats.questions, value: faDigits(questions) }
+                    : { label: t.library.stats.cards, value: faDigits(cards) },
                   // A part holding only the glossary has nothing to read: no reading progress to show.
                   ...(total > 0 ? [{ label: t.library.stats.read, value: t.common.of(read, total) }] : []),
                 ]}

@@ -4,7 +4,7 @@
  */
 import type { Catalog } from '@/catalog/catalog';
 import type { Flashcard, Question, RichText } from '@/catalog/types';
-import { features } from '@/lib/features';
+import { asksChoice } from '@/lib/features';
 import { createRng, sample, shuffle, weightedSample, type Rng } from '@/lib/random';
 
 import type { ChoiceItem, ExamConfig, QuizItem } from './types';
@@ -94,18 +94,23 @@ export interface ExamPool {
   cards: Flashcard[];
 }
 
+/** Whether a chapter is asked in writing only: as the caller says, or else as its course's exam is (lib/features.ts). */
+function inWriting(catalog: Catalog, chapterId: string, writtenOnly: boolean | undefined): boolean {
+  return writtenOnly ?? !asksChoice(catalog.chapter(chapterId)?.courseId);
+}
+
 /**
- * The questions and cards an exam may draw from. `writtenOnly` (the default while
- * features.choiceQuestions is off) keeps only the bank's written questions.
+ * The questions and cards an exam may draw from. `writtenOnly` keeps only the bank's written
+ * questions; left out, each course decides for its own chapters, so a mixed exam stays right.
  */
 export function examPool(
   catalog: Catalog,
   config: Pick<ExamConfig, 'chapterIds' | 'sources'>,
-  writtenOnly = !features.choiceQuestions,
+  writtenOnly?: boolean,
 ): ExamPool {
   const questions = config.sources.bank ? catalog.questionsIn(config.chapterIds) : [];
   return {
-    questions: writtenOnly ? questions.filter((q) => q.type === 'open') : questions,
+    questions: questions.filter((q) => q.type === 'open' || !inWriting(catalog, q.chapterId, writtenOnly)),
     cards: config.sources.cards ? catalog.cardsIn(config.chapterIds) : [],
   };
 }
@@ -122,7 +127,7 @@ export function buildExamItems(
   catalog: Catalog,
   config: ExamConfig,
   weaknessOf?: WeaknessOf,
-  writtenOnly = !features.choiceQuestions,
+  writtenOnly?: boolean,
 ): QuizItem[] {
   const rng = createRng(config.seed);
   if (config.questionIds) return config.questionIds.flatMap((id) => catalog.question(id) ?? []).map((q) => fromQuestion(q, rng));
@@ -135,7 +140,11 @@ export function buildExamItems(
 
   const makers: { id: string; origin: 'bank' | 'card'; make: () => QuizItem }[] = [
     ...pool.questions.map((q) => ({ id: q.id, origin: 'bank' as const, make: () => fromQuestion(q, rng) })),
-    ...pool.cards.map((c) => ({ id: c.id, origin: 'card' as const, make: () => fromCard(c, distractorPool, rng, writtenOnly) })),
+    ...pool.cards.map((c) => ({
+      id: c.id,
+      origin: 'card' as const,
+      make: () => fromCard(c, distractorPool, rng, inWriting(catalog, c.chapterId, writtenOnly)),
+    })),
   ];
   const picked =
     config.focus === 'weak' && weaknessOf

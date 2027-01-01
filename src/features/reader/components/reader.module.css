@@ -78,6 +78,8 @@
 .dock span { overflow: hidden; text-overflow: ellipsis; }
 .withDock { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
 @container page (min-width: 900px) { .dock { display: none; } }
+/* What the dock has already, at the foot of the window. */
+@container page (max-width: 899.98px) { .docked { display: none; } }
 .sheet { display: flex; flex-direction: column; gap: 14px; padding: 20px 14px 16px; }
 .sheet .size { padding-inline: 10px; }
 .sheet .entries { max-height: 52dvh; }

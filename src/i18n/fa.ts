@@ -193,7 +193,7 @@ export const t = {
     about: 'دربارهٔ درس',
     source: 'منبع',
     nextUp: 'بعدی',
-    stats: { chapters: 'فصل', cards: 'کارت', read: 'خوانده‌شده' },
+    stats: { chapters: 'فصل', cards: 'کارت', questions: 'سوال', read: 'خوانده‌شده' },
   },
 
   /** A course's page: its volumes on a shelf. */
@@ -221,6 +221,8 @@ export const t = {
     upToDate: 'کارت‌های امروزِ این جلد تمام شده است.',
     afterReading: (n: number) => `${faDigits(n)} کارت دارد؛ کارت‌های هر فصل بعد از خواندنش به مرور می‌آیند.`,
     exam: 'آزمون از این جلد',
+    /** Under the exam button of a volume that has questions but no cards. */
+    examPool: (n: number) => `${faDigits(n)} سوال دارد؛ تعداد و زمان آزمون را خودت انتخاب می‌کنی.`,
     allRead: 'همهٔ فصل‌های این جلد را خوانده‌ای.',
   },
 
@@ -316,6 +318,8 @@ export const t = {
     reviewCards: (n: number) => `مرور ${faDigits(n)} کارت این فصل`,
     practiceCards: 'تمرین آزاد کارت‌های این فصل',
     quiz: 'آزمونک',
+    /** Under it in a multiple-choice course, where it asks every question of the chapter. */
+    quizWhole: (n: number) => `هر ${faDigits(n)} سوال این فصل، با توضیح بعد از هر جواب`,
     readingTime: (n: number) => `${faDigits(n)} دقیقه مطالعه`,
     markRead: 'این فصل را خواندم',
     markedRead: 'خوانده شد',
@@ -420,7 +424,7 @@ export const t = {
   exams: {
     title: 'آزمون',
     newExam: 'آزمون جدید',
-    newExamHint: 'از فصل‌های دلخواه، آزمون تشریحی بساز.',
+    newExamHint: 'از فصل‌های دلخواه، آزمون بساز.',
     history: 'آزمون‌های قبلی',
     noHistory: 'هنوز آزمونی نداده‌ای',
     inProgress: 'نیمه‌تمام',
@@ -444,7 +448,7 @@ export const t = {
     settings: 'تنظیمات آزمون',
     sources: 'منبع سوال‌ها',
     bank: 'بانک سوال',
-    bankHint: 'سوال‌های تشریحی نوشته‌شده',
+    bankHint: 'سوال‌های نوشته‌شدهٔ هر فصل',
     fromCards: 'از فلش‌کارت‌ها',
     fromCardsHint: 'سوال تشریحی از روی کارت',
     count: 'تعداد سوال',
@@ -481,6 +485,7 @@ export const t = {
     leave: 'خروج',
     timeUp: 'وقت تمام شد',
     multiHint: 'ممکن است بیش از یک گزینه درست باشد.',
+    rightOption: 'گزینهٔ درست',
     trueLabel: 'درست',
     falseLabel: 'نادرست',
     showModelAnswer: 'نمایش جواب نمونه',
@@ -777,7 +782,7 @@ export const t = {
     preparingCourses: 'درس‌ها از قفسه برداشته می‌شوند…',
     failed: 'آوردن درس‌ها نیمه‌کاره ماند.',
     noCourses: 'هنوز درسی انتخاب نکرده‌ای.',
-    points: ['جزوه و کتاب‌ها با متن کامل', 'مرور فاصله‌دار فلش‌کارت‌ها', 'آزمون تشریحی با نمره از ۲۰'],
+    points: ['جزوه و کتاب‌ها با متن کامل', 'مرور فاصله‌دار فلش‌کارت‌ها', 'آزمون تشریحی و تستی با نمره از ۲۰'],
   },
 
   shell: {

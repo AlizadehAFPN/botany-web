@@ -94,6 +94,42 @@ describe('buildExamItems', () => {
   });
 });
 
+describe('the kind of questions a course asks', () => {
+  const chaptersOf = (courseId: string) => catalog.course(courseId)!.chapterIds;
+  const whole = (ids: string[]) => buildExamItems(catalog, config({ chapterIds: ids, count: ALL }));
+
+  it('asks a multiple-choice course as four-option questions with one right answer', () => {
+    const items = whole(chaptersOf('persian'));
+    expect(items).toHaveLength(catalog.questionsIn(chaptersOf('persian')).length);
+    expect(items.length).toBeGreaterThan(200);
+    for (const item of items) {
+      if (item.kind !== 'choice') throw new Error(`${item.sourceId} is not a choice question`);
+      expect(item.options).toHaveLength(4);
+      expect(item.correct).toHaveLength(1);
+      expect(item.explanation.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps the other courses in writing, also in an exam mixed with a multiple-choice one', () => {
+    for (const id of ['plant-anatomy-physiology', 'chemistry']) {
+      expect(new Set(whole(chaptersOf(id)).map((i) => i.kind))).toEqual(new Set(['open']));
+    }
+    const choice = new Set(chaptersOf('persian'));
+    for (const item of whole(chapterIds)) expect(item.kind).toBe(choice.has(item.chapterId) ? 'choice' : 'open');
+  });
+
+  it('can ask every question of one of its chapters, each once, in another order each time', () => {
+    for (const id of chaptersOf('persian')) {
+      const { questionIds } = catalog.chapter(id)!;
+      const quiz = (seed: number) =>
+        buildExamItems(catalog, config({ chapterIds: [id], count: questionIds.length, sources: { bank: true, cards: false }, seed })).map((i) => i.sourceId);
+      expect(quiz(1).toSorted()).toEqual(questionIds.toSorted());
+      expect(quiz(2).toSorted()).toEqual(questionIds.toSorted());
+      expect(quiz(1)).not.toEqual(quiz(2));
+    }
+  });
+});
+
 describe('bundled content', () => {
   it('has every referenced image bundled', () => {
     const json = JSON.stringify(chapterIds.map((id) => catalog.chapter(id)));

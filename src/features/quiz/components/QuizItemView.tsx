@@ -6,7 +6,7 @@
  *  - feedback:  answer locked, right/wrong shown (exams that show it at once)
  *  - review:    same as feedback, on the result page
  */
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 
 import type { RichText } from '@/catalog/types';
 import { t } from '@/i18n/fa';
@@ -37,6 +37,15 @@ export function QuizItemView(props: QuizItemViewProps) {
   const { item, response, mode, inCard } = props;
   const scale = useSettings((s) => s.textScale);
   const showResult = mode !== 'answering';
+  // On the result page each card says at its top how its question went.
+  const outcome = mode === 'feedback' && item.kind !== 'open' ? grade(item, response) : null;
+  // In a short window, whether the answer just given was right, and why, comes up from behind the buttons at the foot.
+  const result = useRef<HTMLDivElement>(null);
+  const before = useRef(outcome);
+  useEffect(() => {
+    if (outcome && !before.current) result.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    before.current = outcome;
+  }, [outcome]);
   const prompt = (
     <>
       {item.origin === 'card' ? (
@@ -62,8 +71,7 @@ export function QuizItemView(props: QuizItemViewProps) {
       {item.kind === 'choice' ? <ChoiceBody {...props} item={item} /> : null}
       {item.kind === 'truefalse' ? <TrueFalseBody {...props} item={item} /> : null}
       {item.kind === 'open' ? keyOf(item) ? <KeyedBody {...props} item={item} /> : <OpenBody {...props} item={item} /> : null}
-      {showResult && item.kind !== 'open' ? <Feedback outcome={grade(item, response)} explanation={item.explanation} /> : null}
-      {showResult && item.kind === 'open' && item.explanation.length > 0 ? <Feedback outcome={null} explanation={item.explanation} /> : null}
+      {outcome || (showResult && item.explanation.length > 0) ? <Feedback ref={result} outcome={outcome} explanation={item.explanation} /> : null}
     </div>
   );
 }
@@ -73,6 +81,9 @@ const isMulti = (item: QuizItem) => item.kind === 'choice' && item.correct.lengt
 const LETTERS = ['الف', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
 
 type OptionState = 'idle' | 'selected' | 'correct' | 'wrong' | 'missed' | 'missedPoint';
+
+/** What stands in an option's box instead of its letter; the right option carries a tick whether it was picked or missed. */
+const MARKS: Partial<Record<OptionState, IconName>> = { selected: 'checkmark', correct: 'checkmark', wrong: 'close', missed: 'checkmark', missedPoint: 'close' };
 
 /** One thing to pick: an option, a point of a key. */
 function Option({ state, square, checked, role, hint, mark, onPick, children, title }: {
@@ -89,11 +100,10 @@ function Option({ state, square, checked, role, hint, mark, onPick, children, ti
   children: ReactNode;
 }) {
   const filled = state === 'selected' || state === 'correct' || state === 'wrong';
+  const icon = MARKS[state];
   return (
     <button type="button" role={role} aria-checked={checked} disabled={!onPick} onClick={onPick} title={title} data-paper className={cx(styles.option, styles[state], filled && styles.filled, square && styles.square)}>
-      <span className={styles.marker}>
-        {filled ? <Icon name={state === 'wrong' ? 'close' : 'checkmark'} size={18} /> : state === 'missedPoint' ? <Icon name="close" size={18} /> : mark}
-      </span>
+      <span className={styles.marker}>{icon ? <Icon name={icon} size={18} /> : mark}</span>
       <span className="grow">{children}</span>
       {onPick && hint && hint <= 9 ? <Kbd>{faDigits(hint)}</Kbd> : null}
     </button>
@@ -133,6 +143,7 @@ function ChoiceBody({ item, response, onChange, mode }: QuizItemViewProps & { it
           state={stateOf(index)}
           checked={selected.includes(index)}
           mark={LETTERS[index] ?? faDigits(index + 1)}
+          title={mode !== 'answering' && item.correct.includes(index) ? t.exam.rightOption : undefined}
           hint={index + 1}
           onPick={mode === 'answering' && onChange ? () => onChange(toggleChoice(item, response, index)) : undefined}>
           <RichContent blocks={option} scale={scale} compact />
@@ -307,10 +318,10 @@ export function OutcomePill({ outcome }: { outcome: Outcome }) {
   );
 }
 
-function Feedback({ outcome, explanation }: { outcome: Outcome | null; explanation: RichText }) {
+function Feedback({ outcome, explanation, ref }: { outcome: Outcome | null; explanation: RichText; ref?: Ref<HTMLDivElement> }) {
   const scale = useSettings((s) => s.textScale);
   return (
-    <div data-paper className={styles.feedback} aria-live="polite">
+    <div ref={ref} data-paper className={styles.feedback} aria-live="polite">
       {outcome ? <OutcomePill outcome={outcome} /> : null}
       {explanation.length > 0 ? (
         <div>

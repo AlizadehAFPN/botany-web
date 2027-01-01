@@ -11,7 +11,7 @@ import type { CourseSnapshot } from '@/catalog/snapshot';
 
 const FOLDER = path.join(process.env.BOTANY_APP ?? path.join(process.cwd(), '..', 'Botany'), 'src/catalog/generated/seed');
 
-const seedCourses = ['plant-anatomy-physiology', 'chemistry'].map(
+const seedCourses = ['plant-anatomy-physiology', 'chemistry', 'persian'].map(
   (id) => JSON.parse(readFileSync(path.join(FOLDER, `${id}.json`), 'utf8')) as CourseSnapshot,
 );
 
