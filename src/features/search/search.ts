@@ -45,7 +45,8 @@ const DIGITS: Record<string, string> = {};
 
 /**
  * Text as it is compared: the Arabic and Persian forms of a letter are one letter, vowel marks,
- * joiners and direction marks are gone, digits are Latin, and case and extra spaces do not count.
+ * joiners and direction marks are gone, digits and their signs are Latin («۱٫۵٪» is «1.5%»), and case and
+ * extra spaces do not count.
  * So «مي‌شود», «می‌شود» and «میشود» are the same word, and so are «نوکلئوپلاسم» and «نوکلیوپلاسم».
  */
 export function fold(text: string): string {
@@ -59,6 +60,8 @@ export function fold(text: string): string {
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ی')
     .replace(/[۰-۹٠-٩]/g, (d) => DIGITS[d])
+    .replace(/٫/g, '.')
+    .replace(/٪/g, '%')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();

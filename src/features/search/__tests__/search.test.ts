@@ -19,6 +19,7 @@ describe('fold', () => {
 
   it('reads Persian digits as Latin ones and ignores case and extra spaces', () => {
     expect(fold('  فصل   ۱۲ ')).toBe('فصل 12');
+    expect(fold('\u2066۱٫۱۸\u00A0g/mL\u2069 و ۳۷٪')).toBe('1.18 g/ml و 37%');
     expect(fold('DNA')).toBe('dna');
   });
 });
