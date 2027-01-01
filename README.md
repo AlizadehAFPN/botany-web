@@ -39,6 +39,16 @@ SYNC_URL=http://127.0.0.1:8787 npm run dev
 - **`api/gateway.ts`**: the only server code. The browser talks to its own address, and this passes the calls on to the sync server. The sync code stays in an `HttpOnly` cookie that scripts cannot read.
 - **`src/sw.ts`**: the service worker, which opens the site at once and without the internet.
 
+The pages follow the phone app, in structure and in words. Four main pages answer four questions: what to
+do now (`/`), where the material is (`/library`), how to test oneself (`/exams`) and how it is going
+(`/progress`); everything else is under one of them. Exams belong to a course: `/course/:id/exams` has its mock
+exam, practice, an exam of one's own, how its questions stand, and its results. An exam is graded out of 20;
+practice only says how many were right. Multiple-choice and written questions are never added together.
+
+`bank.ts`, `kinds.ts`, `standing.ts`, `mock.ts`, `types.ts`, `grading.ts`, `materialize.ts` and `weakness.ts` in
+`src/features/quiz`, and `src/features/guide/steps.ts`, are the phone app's files unchanged, so both show the same
+numbers: change them in both. All they say is worked out from the stored exams; nothing of it is saved.
+
 Sync runs by itself: when the site opens, when its tab is come back to, and shortly after studying.
 
 ## Deploy

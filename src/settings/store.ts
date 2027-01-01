@@ -39,6 +39,8 @@ export interface Settings {
   /** Minutes, or 0 for no time limit. */
   examTimeLimit: number;
   examFeedback: ExamFeedback;
+  /** The first steps on the Today page were put away (features/guide). */
+  guideDismissed: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -56,6 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
   examQuestionCount: 10,
   examTimeLimit: 0,
   examFeedback: 'immediate',
+  guideDismissed: false,
 };
 
 interface SettingsStore extends Settings {

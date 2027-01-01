@@ -73,7 +73,7 @@ button.option:active { transform: scale(0.99); }
 .breakdown { display: flex; flex-direction: column; gap: 18px; }
 .bar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-muted); }
 .bar > span { min-width: 6px; border-radius: 3px; }
-.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.counts { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; }
 .counts b { display: flex; align-items: center; gap: 8px; font-size: var(--t-headline); line-height: 1.45; font-weight: 800; }
 .counts b::before { content: ''; width: 10px; height: 10px; border-radius: 2px 8px 2px 8px; background: var(--fg); }
 .counts span { font-size: var(--t-caption); color: var(--text-muted); }
@@ -90,13 +90,48 @@ button.option:active { transform: scale(0.99); }
 .list { padding-block: 6px; }
 .attempt { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 0; }
 .attempt + .attempt { border-top: 1px solid var(--border); }
+.attemptText { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.attemptText > :first-child { flex: 1 1 200px; }
 .attempt a::after { content: ''; position: absolute; inset: 3px -12px; border-radius: 16px; transition: background-color 0.15s; }
-.attempt > * { position: relative; }
+.attempt > :not(.attemptText) { position: relative; }
 .attempt a { position: static; }
 @media (hover: hover) { .attempt:hover a::after { background: color-mix(in srgb, var(--primary) 7%, transparent); } }
 .bin { z-index: 1; color: var(--text-faint); }
 @media (hover: hover) { .bin:hover { color: var(--danger); } }
-.heroExam { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 30px; }
+
+/* A course's exams: the mock exam, how its questions stand, its grades. */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.about { display: flex; align-items: flex-start; gap: 16px; }
+.about p + p { margin-top: 4px; }
+.mock { display: flex; flex-direction: column; gap: 18px; padding: 28px 30px; }
+@media (max-width: 759.98px) { .mock { padding: 22px 20px; } }
+.standing { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.practise { display: flex; flex-direction: column; gap: 9px; }
+.practise > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.practise > div > * { flex: 1 1 auto; }
+.door { display: flex; align-items: center; gap: 16px; }
+.chevron { flex: none; color: var(--text-faint); }
+.gradeMark { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trend { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+/* The newest grade at the end, as the lines of a page go. */
+.bars { display: flex; align-items: flex-end; gap: 8px; }
+.gradeBar { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 46px; padding: 6px 2px 4px; border-radius: 12px; font-size: var(--t-caption); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; transition: background-color 0.18s; }
+.gradeBar > span { display: flex; align-items: flex-end; width: 22px; height: 64px; border-radius: 4px 13px 3px 3px; background: var(--surface-muted); overflow: hidden; }
+.gradeBar i { width: 100%; border-radius: 4px 13px 0 0; background: currentColor; transform-origin: bottom; animation: grade-up 0.6s var(--ease-out) backwards; }
+@keyframes grade-up { from { transform: scaleY(0); } }
+@media (hover: hover) { .gradeBar:hover { background: var(--surface-hover); } }
+
+/* A course on the exams page. */
+.courseCard { display: flex; flex-direction: column; gap: 12px; }
+.courseHead { display: flex; align-items: center; gap: 14px; }
+.courseName { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.courseGrade { flex: none; display: flex; flex-direction: column; align-items: center; }
+
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.byChapter { display: flex; flex-direction: column; gap: 16px; }
+.byChapter > div { display: flex; flex-direction: column; gap: 7px; }
+.byChapter > div > :first-child { display: flex; align-items: center; gap: 12px; }
 
 /* Building an exam. */
 .course { overflow: hidden; padding: 0; }

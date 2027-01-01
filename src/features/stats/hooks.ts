@@ -6,7 +6,7 @@ import { queryKeys } from '@/db/queries';
 import { localDayAt, streakFromDays } from '@/lib/format';
 
 import { buildField, type Plot } from './field';
-import { loadActivityDays, loadDailyReviewCounts, recentExamAverage } from './storage';
+import { loadActivityDays, loadDailyReviewCounts } from './storage';
 
 function useActivityDays() {
   const db = useDb();
@@ -44,9 +44,4 @@ export function useStudyField(now: number, weeks: number): StudyField | undefine
       reviews: plots.reduce((n, p) => n + p.reviews, 0),
     };
   }, [days.data, counts.data, now, weeks]);
-}
-
-export function useExamAverage() {
-  const db = useDb();
-  return useQuery({ queryKey: queryKeys.examAverage, queryFn: () => recentExamAverage(db) });
 }

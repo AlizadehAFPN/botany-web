@@ -10,10 +10,12 @@ export const NAV: readonly { to: string; label: string; icon: IconName; active: 
   { to: '/progress', label: t.tabs.progress, icon: 'stats-chart-outline', active: 'stats-chart' },
 ];
 
-/** Which main page a page belongs to. */
-export function sectionOf(pathname: string): string | null {
+/** Which main page a page belongs to. A course's exams and its progress are under those pages, the rest of it under the courses. */
+export function sectionOf({ pathname, search }: { pathname: string; search: string }): string | null {
   if (pathname === '/') return '/';
-  if (pathname === '/library' || /^\/(course|chapter)\//.test(pathname)) return '/library';
-  if (pathname === '/exams' || pathname.startsWith('/exam/')) return '/exams';
-  return pathname === '/progress' ? '/progress' : null;
+  // A chapter's own questions are read from the chapter.
+  const ofChapter = new URLSearchParams(search).has('chapterId');
+  if (/^\/(exams$|exam\/)/.test(pathname) || (/^\/course\/[^/]+\/(exams|practice|question)(\/|$)/.test(pathname) && !ofChapter)) return '/exams';
+  if (/^\/(course\/[^/]+\/)?progress$/.test(pathname)) return '/progress';
+  return /^\/(library$|course\/|chapter\/)/.test(pathname) ? '/library' : null;
 }

@@ -1,0 +1,21 @@
+/* The first steps on Today: a short list along a stem, ticked off as they are done. */
+.start { display: flex; flex-direction: column; gap: 18px; }
+.steps { display: flex; flex-direction: column; }
+.step { position: relative; display: flex; gap: 14px; padding-bottom: 18px; }
+.step:last-child { padding-bottom: 0; }
+.step:not(:last-child)::before { content: ''; position: absolute; inset-block: 34px 2px; inset-inline-start: 15px; width: 2px; background: var(--border); }
+.done:not(:last-child)::before { background: color-mix(in srgb, var(--primary) 55%, transparent); }
+.step h3 { padding-top: 2px; }
+.mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--border-strong); border-radius: 50%; font-size: var(--t-label); font-weight: 700; color: var(--text-muted); }
+.current .mark { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 14%, transparent); }
+.done .mark { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.action { margin-top: 10px; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: -4px -8px -8px; }
+
+/* The guide page. */
+.rows { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: flex-start; gap: 16px; }
+.number { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 4px 16px 4px 16px; background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+.lines { display: flex; flex-direction: column; gap: 12px; }
+.lines li { position: relative; padding-inline-start: 24px; }
+.lines li::before { content: ''; position: absolute; inset-block-start: 0.62em; inset-inline-start: 2px; width: 10px; height: 10px; border-radius: 2px 8px 2px 8px; background: var(--primary); }

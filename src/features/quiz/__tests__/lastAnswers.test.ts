@@ -5,7 +5,7 @@ import type { OpenQuestion } from '@/catalog/types';
 import type { Db } from '@/db/database';
 import { openTestDatabase } from '@/test/database';
 
-import { practiceConfig, trialConfig, trialMark } from '../likely';
+import { examOf, practiceConfig } from '../bank';
 import { createAttempt, deleteAttempt, finishAttempt, listAttempts, loadAttempt, loadLastAnswers, saveAnswer } from '../storage';
 import type { ExamConfig, OpenItem, QuizResponse, SelfGrade } from '../types';
 
@@ -24,7 +24,7 @@ beforeEach(async () => {
 });
 
 function exam(id: string, startedAt: number, config: ExamConfig = practiceConfig(QUESTIONS)) {
-  return createAttempt(db, { id, title: 'سوالات امتحانی', config, items: ITEMS, startedAt });
+  return createAttempt(db, { id, title: 'تمرین: شیمی', config, items: ITEMS, startedAt });
 }
 
 describe('the last answer to each question', () => {
@@ -63,15 +63,54 @@ describe('the last answer to each question', () => {
   });
 });
 
-describe('a trial exam of the likely questions', () => {
+/** A mock exam as the phone and the site have marked it since there are such exams. */
+const MOCK = examOf(QUESTIONS, { timeLimit: 60, mock: 'likely:c' });
+
+describe('the list of exams', () => {
+  it('says of each what it was taken for, its course and its kind', async () => {
+    await exam('practice', 1000);
+    await exam('mock', 2000, MOCK);
+    await exam('retry', 3000, { ...practiceConfig(QUESTIONS), questionIds: undefined, retryOf: 'mock' });
+    await createAttempt(db, {
+      id: 'own',
+      title: 'آزمون: همه',
+      config: { ...practiceConfig(QUESTIONS), questionIds: undefined, chapterIds: ['c.1', 'd.1'], focus: 'random' },
+      items: [ITEMS[0], { kind: 'truefalse', origin: 'bank', sourceId: 'q-t', chapterId: 'd.1', prompt: [], explanation: [], answer: true }],
+      startedAt: 4000,
+    });
+    const facts = (await listAttempts(db)).map((a) => [a.id, a.use, a.kind, a.courseIds, a.mock]);
+    expect(facts).toEqual([
+      ['own', 'custom', 'mixed', ['c', 'd'], null],
+      ['retry', 'retry', 'written', ['c'], null],
+      ['mock', 'mock', 'written', ['c'], 'likely:c'],
+      ['practice', 'practice', 'written', ['c'], null],
+    ]);
+  });
+
+  it('follows the exams taken and deleted after it was first read', async () => {
+    await exam('e1', 1000);
+    expect((await listAttempts(db)).map((a) => a.id)).toEqual(['e1']);
+    await exam('e2', 2000, MOCK);
+    await saveAnswer(db, 'e2', 0, ITEMS[0], mark('correct'), 2100);
+    await finishAttempt(db, 'e2', 2200);
+    await deleteAttempt(db, 'e1');
+    expect(await listAttempts(db)).toMatchObject([{ id: 'e2', use: 'mock', finishedAt: 2200, correctCount: 1, answeredCount: 1 }]);
+  });
+
+  it('has every exam, however many: the averages are taken from them', async () => {
+    for (let i = 0; i < 60; i++) await exam(`e${i}`, 1000 + i);
+    expect(await listAttempts(db)).toHaveLength(60);
+  });
+});
+
+describe('a mock exam', () => {
   it('keeps its questions and its mark, and gets a result like any other exam', async () => {
-    await exam('e1', 1000, trialConfig('chemistry', QUESTIONS));
+    await exam('e1', 1000, MOCK);
     await saveAnswer(db, 'e1', 0, ITEMS[0], mark('correct'), 1100);
     await finishAttempt(db, 'e1', 1200);
 
     const attempt = await loadAttempt(db, 'e1');
     expect(attempt?.config.questionIds).toEqual(['q-a', 'q-b', 'q-c']);
-    expect(attempt?.correctCount).toBe(1);
-    expect((await listAttempts(db))[0].mock).toBe(trialMark('chemistry'));
+    expect(attempt).toMatchObject({ correctCount: 1, use: 'mock', kind: 'written', courseIds: ['c'], mock: 'likely:c' });
   });
 });

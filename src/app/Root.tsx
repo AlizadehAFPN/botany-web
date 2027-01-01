@@ -65,8 +65,8 @@ export function Study() {
 /** The four pages the tab bar leads to on a phone. */
 const MAIN = new Set(['/', '/library', '/exams', '/progress']);
 
-/** The likely questions, and the parts of the notes they are in, follow one another in place: to the shell each of the two is one page. */
-const pageOf = (pathname: string) => pathname.replace(/(\/likely(?:\/part)?)\/[^/]+$/, '$1/');
+/** A course's questions, and the parts they are in, follow one another in place: to the shell each of the two is one page. */
+const pageOf = (pathname: string) => pathname.replace(/^(\/course\/[^/]+\/(?:question|practice))\/[^/]+$/, '$1/');
 
 /** A page with the way to all the others beside it (or under it, on a phone). */
 export function Shell() {
@@ -76,7 +76,7 @@ export function Shell() {
   const wide = useMedia('(min-width: 1140px)');
   const widest = useMedia('(min-width: 1640px)');
   // A chapter or a question is read with nothing beside it but the page's own tools.
-  const reading = /^\/(chapter|course\/[^/]+\/likely)\/(?!part\/)/.test(pathname);
+  const reading = /^\/(chapter|course\/[^/]+\/question)\/[^/]+$/.test(pathname);
   const rail = !wide || reading || (askOpen && !widest);
   return (
     <div className={cx(styles.app, !phone && (rail ? styles.railed : styles.full))}>

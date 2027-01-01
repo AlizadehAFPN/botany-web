@@ -1,19 +1,8 @@
-/* «سوالات امتحانی»: the ways into it, its lists, and one question with its solution. */
-.entry { display: flex; flex-direction: column; gap: 12px; }
+/* A course's questions: its lists, their parts, and one question with its solution. */
 
-/* The trial exam beside the professor's own questions; alone, across the page. */
+/* Practice of them all beside the professor's own questions; alone, across the page. */
 .top { display: grid; gap: var(--gap); }
-@container page (min-width: 900px) { .top:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
-.trial { display: flex; flex-direction: column; gap: 18px; padding: 28px 30px; }
-.lastGrade { display: inline-flex; align-items: center; gap: 7px; padding: 3px 12px; border-radius: 99px; font-size: var(--t-caption); white-space: nowrap; color: var(--on-hero-muted); transition: background-color 0.18s; }
-.lastGrade b { color: var(--on-hero); }
-@media (hover: hover) { .lastGrade:hover { background: var(--hero-chip); } }
-.meter { display: flex; flex-direction: column; gap: 7px; }
-.trialGo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: auto; }
-@media (max-width: 759.98px) {
-  .trial { padding: 22px 20px; }
-  .trialGo { flex-direction: column; align-items: stretch; text-align: center; }
-}
+@container page (min-width: 900px) { .top:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 
 .list { display: flex; flex-direction: column; padding: 8px 10px; }
 .listHead { display: flex; align-items: center; gap: 14px; padding: 12px 12px 10px; }
@@ -21,6 +10,8 @@
 /* A question in a list. */
 .rows { container: rows / inline-size; }
 .row { position: relative; display: grid; grid-template: 'mark text' auto 'mark pills' auto / auto minmax(0, 1fr); align-items: center; gap: 7px 14px; padding: 13px 12px 14px; border-radius: 16px; transition: background-color 0.16s; }
+/* A question whose tags say nothing. */
+.row:not(:has(.pills)) { grid-template: 'mark text' auto / auto minmax(0, 1fr); }
 .row + .row::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 12px; height: 1px; background: var(--border); }
 .row:active { background: var(--surface-muted); }
 .mark { grid-area: mark; display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--border-strong); border-radius: 3px 12px 3px 12px; font-size: var(--t-caption); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-muted); transition: border-color 0.16s, color 0.16s; }
@@ -37,6 +28,7 @@
 }
 @container rows (min-width: 600px) {
   .row { grid-template: 'mark text pills go' auto / auto minmax(0, 1fr) minmax(136px, auto) auto; }
+  .row:not(:has(.pills)) { grid-template: 'mark text go' auto / auto minmax(0, 1fr) auto; }
   .row .pills { flex-wrap: nowrap; justify-content: flex-end; }
   .chevron { display: block; }
 }
@@ -49,7 +41,12 @@
 @container page (max-width: 340px) { .filters button { padding-inline: 4px; white-space: normal; } }
 .nothing { padding: 26px; text-align: center; }
 
-/* The parts of the notes. */
+/* A chapter's questions, under its name. */
+.chapterHead { display: flex; flex-direction: column; gap: 4px; }
+.chapterHead > div { display: flex; align-items: center; gap: 12px; }
+
+/* The parts of a source. */
+.source { display: flex; flex-direction: column; gap: 12px; }
 .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 238px), 1fr)); gap: var(--gap); }
 .part { display: flex; flex-direction: column; gap: 12px; transition: transform 0.25s var(--ease-out), box-shadow 0.25s, border-color 0.2s; }
 .part > * { position: relative; }
@@ -68,9 +65,11 @@
   .split { grid-template-columns: 264px minmax(0, 1fr); }
   .side { display: block; position: sticky; inset-block-start: 20px; }
 }
+.navSource { display: flex; flex-direction: column; gap: 2px; }
+.navSource + .navSource { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--ink-line) 40%, transparent); }
 .nav { display: flex; flex-direction: column; gap: 2px; max-height: calc(100dvh - 40px); padding: 16px 10px 12px; border-radius: 28px 12px 28px 12px; overflow-y: auto; scrollbar-width: none; }
 .navTitle { display: flex; align-items: center; gap: 9px; padding: 0 12px 8px; }
-.navTitle svg { color: var(--on-scene-accent); }
+.navTitle svg { flex: none; color: var(--on-scene-accent); }
 .navPart { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 7px 12px; border-radius: 14px; font-size: var(--t-label); font-weight: 600; line-height: 1.55; color: var(--ink-muted); transition: color 0.18s, background-color 0.18s; }
 .navPart > :last-child { flex: none; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .navPart[aria-current] { color: var(--ink); font-weight: 700; background: var(--glass-active); }
@@ -82,12 +81,10 @@
 .navChapter[aria-current]::before { background: var(--accent-bright); border-color: var(--accent-bright); border-radius: 2px 8px 2px 8px; transform: scale(1.5); }
 @media (hover: hover) { .navPart:hover, .navChapter:hover { color: var(--ink); background: var(--glass-hover); } .navPart[aria-current]:hover { background: var(--glass-active); } }
 
-.partHead { display: flex; flex-direction: column; gap: 18px; }
+.partHead, .whole { display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .partHead hr { margin: 0; }
-.partDone { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.partDone > :first-child { flex: 1 1 260px; }
-.partDone > :last-child { flex: 0 1 auto; display: flex; flex-direction: column; gap: 6px; text-align: center; }
-@container page (max-width: 699.98px) { .partDone > :last-child { flex: 1 1 100%; } }
+.partDone { display: grid; gap: 18px; }
+@container page (min-width: 900px) { .partDone { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 32px; } }
 
 /* One question: the ones read with it on one side; itself, its solution and the way on beside them. */
 .page { --column: 1284px; padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
@@ -112,7 +109,8 @@
 .askedHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
 .askedText { max-width: 780px; font-weight: 600; }
 .last { display: inline-flex; align-items: center; gap: 8px; }
-.solveFirst { display: flex; align-items: center; gap: 9px; animation: fade-in 0.4s 0.15s backwards; }
+.first { display: flex; align-items: center; gap: 14px; animation: fade-in 0.4s 0.15s backwards; }
+.first > svg { flex: none; color: var(--primary); }
 @media (max-width: 759.98px) { .asked { padding: 18px 20px 24px; border-radius: 38px 16px 38px 16px; } }
 
 .solution { display: grid; gap: 16px; align-items: start; animation: rise-in 0.32s var(--ease-out); scroll-margin-block-start: 20px; }

@@ -9,7 +9,7 @@ import path from 'node:path';
 import * as mdi from '@mdi/js';
 
 const ICONS = `
-add sunny moon expand ribbon time help-circle hand-left-outline chatbubbles chatbubbles-outline bookmark-outline bookmark stop-circle-outline cut-outline flame flame-outline flag flag-outline calendar
+add sunny moon expand ribbon options create time help-circle hand-left-outline chatbubbles chatbubbles-outline bookmark-outline bookmark stop-circle-outline cut-outline flame flame-outline flag flag-outline calendar
 trash image text contrast list-circle-outline pulse pulse-outline school desktop-outline finger-print-outline create-outline trophy-outline
 enter-outline albums albums-outline alert-circle alert-circle-outline arrow-back arrow-forward arrow-redo arrow-undo arrow-up arrow-down book
 book-outline bulb bulb-outline calendar-outline checkbox checkbox-outline checkmark checkmark-circle checkmark-circle-outline checkmark-done chevron-back chevron-down

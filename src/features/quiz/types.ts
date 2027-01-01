@@ -1,5 +1,7 @@
 import type { RichText } from '@/catalog/types';
 
+import type { ExamKind, ExamUse } from './kinds';
+
 /**
  * A question as it appears in an exam. It is a self-contained snapshot (stored
  * with the attempt), so history stays readable even after the content changes.
@@ -56,9 +58,9 @@ export interface ExamConfig {
   /** Set when the exam re-asks the mistakes of an earlier attempt. */
   retryOf?: string;
   /**
-   * Set on a mock exam («امتحان آزمایشی»), to find it again: the scope of the volume it was made
-   * for, e.g. `book:<course>:jozve`, or `likely:<course>` when it is made of the course's likely
-   * exam questions.
+   * Set on a mock exam («آزمون آزمایشی»), to find it again: `likely:<course>` when it is made of
+   * the course's likely exam questions, `book:<course>:jozve` when it is made from the
+   * professor's notes, `course:<course>` when it is made from the whole course (mock.ts).
    */
   mock?: string;
 }
@@ -74,6 +76,11 @@ export interface AttemptSummary {
   title: string;
   /** What a mock exam was made for (ExamConfig.mock); null for any other exam. */
   mock: string | null;
+  /** The courses its questions are from; nearly always one. */
+  courseIds: string[];
+  /** «تستی» or «تشریحی»; null for an exam with no questions. */
+  kind: ExamKind | null;
+  use: ExamUse;
   startedAt: number;
   finishedAt: number | null;
   score: number | null;

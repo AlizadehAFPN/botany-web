@@ -5,6 +5,7 @@
 import type { BookKind, CalloutVariant, CourseKind } from '@/catalog/types';
 import type { BackdropId } from '@/features/backdrop/photos';
 import type { EditErrorKind } from '@/features/editing/api';
+import type { ExamKind, ExamUse } from '@/features/quiz/kinds';
 import { faDigits, faNumber } from '@/lib/format';
 import type { BackdropMode } from '@/settings/store';
 
@@ -19,7 +20,7 @@ export const t = {
 
   tabs: {
     today: 'امروز',
-    library: 'کتابخانه',
+    library: 'درس‌ها',
     exams: 'آزمون',
     progress: 'پیشرفت',
   },
@@ -110,9 +111,6 @@ export const t = {
       hint: 'با وضع همین حالا؛ مرور و خواندنِ امروز به این روزها اضافه می‌کند.',
       empty: 'هنوز برای هفت روز آینده مروری نیست. کارت‌های هر فصل بعد از خواندنش به مرور می‌آیند.',
     },
-    shelves: 'قفسهٔ من',
-    learned: (percent: string) => `${percent} کارت‌ها آموخته`,
-    noExamDate: 'بدون تاریخ امتحان',
     reviewTitle: 'مرور امروز',
     /** Under the big number on the review card: everything that waits today, reviews and new cards together. */
     waitingLabel: 'کارت برای امروز',
@@ -126,7 +124,7 @@ export const t = {
     noCardsYet: 'هنوز فلش‌کارتی اضافه نشده است.',
     startReview: 'شروع مرور',
     continueReview: 'ادامهٔ مرور',
-    freePractice: 'تمرین آزاد',
+    freePractice: 'مرور آزاد',
     courses: 'درس‌های من',
     upToDate: 'به‌روز',
     /** The chapter to read next, by how it was reached. */
@@ -144,28 +142,37 @@ export const t = {
     more: 'زیاد',
     /** First letters of the days of the week, Saturday first. */
     weekdays: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'],
-    unfinishedExam: 'آزمون نیمه‌تمام',
+    unfinishedExam: 'نیمه‌تمام',
     resume: 'ادامه',
-    noContent: 'هنوز درسی در کتابخانه نیست',
+    noContent: 'هنوز درسی اضافه نکرده‌ای',
     noContentMessage: 'از فهرست درس‌ها، درسی را که می‌خواهی بخوانی اضافه کن.',
     chooseCourses: 'انتخاب درس',
   },
 
-  /** The progress tab: everything that looks back at what has been studied. */
+  /** The progress tab, and each course's own progress page: everything that looks back. */
   progress: {
     title: 'پیشرفت',
     streak: 'روز پیاپی',
     reviewedToday: 'مرور امروز',
     accuracy: 'پاسخ درست امروز',
-    cards: 'وضعیت کارت‌ها',
-    courses: 'پیشرفت درس‌ها',
-    chaptersRead: (read: number, total: number) => `${faDigits(read)} از ${faDigits(total)} فصل خوانده شده`,
-    cardsLearned: (grown: number, total: number) => `${faDigits(grown)} از ${faDigits(total)} کارت آموخته`,
-    exams: 'آزمون‌ها',
-    examAverage: 'میانگین آزمون‌های اخیر',
-    examCount: (n: number) => `${faDigits(n)} آزمون تمام‌شده`,
-    noExams: 'هنوز آزمونی نداده‌ای',
-    allExams: 'همهٔ آزمون‌ها',
+    courses: 'پیشرفت هر درس',
+    ofCourse: (course: string) => `پیشرفت ${course}`,
+    /** The lines of a course: always these, in this order. */
+    reading: 'خواندن',
+    cards: 'کارت‌ها',
+    questions: { test: 'سوال‌های تستی', written: 'سوال‌های تشریحی' } satisfies Record<Exclude<ExamKind, 'mixed'>, string>,
+    grades: 'میانگین آزمون‌ها',
+    read: (read: number, total: number) => `${faDigits(read)} از ${faDigits(total)} فصل`,
+    learned: (grown: number, total: number) => `${faDigits(grown)} از ${faDigits(total)} آموخته`,
+    known: (known: number, total: number) => `${faDigits(known)} از ${faDigits(total)} بلدی`,
+    noGrade: 'هنوز آزمونی نداده‌ای',
+    /** The two kinds of exam side by side: their numbers are never added together. */
+    byKind: 'تستی و تشریحی، جدا از هم',
+    byOneKind: 'نتیجهٔ آزمون‌ها',
+    average: 'میانگین',
+    noKind: { test: 'هنوز سوال تستی جواب نداده‌ای.', written: 'هنوز سوال تشریحی جواب نداده‌ای.' } satisfies Record<Exclude<ExamKind, 'mixed'>, string>,
+    answered: (n: number) => `${faDigits(n)} سوال جواب داده‌ای`,
+    full: (n: number) => `${faDigits(n)} تا کامل درست`,
     /** A day of the study field, under its date. */
     dayReviews: (n: number) => `${faDigits(n)} کارت مرور شد`,
     dayStudied: 'مطالعه یا آزمون',
@@ -173,21 +180,16 @@ export const t = {
   },
 
   library: {
-    title: 'کتابخانه',
+    title: 'درس‌ها',
     searchHint: 'بپرس یا جست‌وجو کن',
     manageCourses: 'افزودن یا برداشتن درس',
-    manageCoursesHint: 'درس تازه‌ای به کتابخانه بیاور، یا درسی را بردار.',
+    manageCoursesHint: 'درس تازه‌ای اضافه کن، یا درسی را بردار.',
     overview: (courses: number, chapters: number, cards: number) =>
       `${faDigits(courses)} درس، ${faDigits(chapters)} فصل، ${faDigits(cards)} کارت`,
     read: 'خوانده‌شده',
     chaptersRead: (read: number, total: number) => `${faDigits(read)} از ${faDigits(total)} فصل خوانده شده`,
     due: (n: number) => `${faDigits(n)} مرور`,
-    reviewCourse: 'مرور کارت‌ها',
-    reviewCount: (n: number) => `مرور ${faDigits(n)} کارت`,
-    practiceCourse: 'تمرین آزاد',
-    examCourse: 'آزمون از این درس',
-    examPart: 'آزمون از این بخش',
-    chaptersHeader: 'فصل‌ها',
+    practiceCourse: 'مرور آزاد',
     partsHeader: 'بخش‌ها',
     partNumber: (n: number, total: number) => `بخش ${faDigits(n)} از ${faDigits(total)}`,
     about: 'دربارهٔ درس',
@@ -204,7 +206,18 @@ export const t = {
     kind: { jozve: 'جزوه', book: 'کتاب', glossary: 'واژه‌نامه' } satisfies Record<BookKind, string>,
     waiting: (n: number) => `${faDigits(n)} کارت برای امروز`,
     openHint: 'باز کردن این جلد',
-    together: 'همهٔ جلدها با هم',
+  },
+
+  /** What can be done in a course: the same lines, in the same order, on every course's page. */
+  courseMenu: {
+    title: 'در این درس',
+    review: 'مرور کارت‌ها',
+    reviewWaiting: (n: number) => `${faDigits(n)} کارت برای امروز`,
+    reviewDone: 'کارت‌های امروز تمام شده است',
+    reviewLocked: 'کارت‌های هر فصل بعد از خواندنش به مرور می‌آیند',
+    exams: 'آزمون و تمرین',
+    progress: 'پیشرفت این درس',
+    progressHint: 'خوانده‌ها، یادگیری و نمره‌ها',
   },
 
   /** An opened volume: its own study and its contents. */
@@ -220,81 +233,127 @@ export const t = {
     review: (n: number) => `مرور ${faDigits(n)} کارت`,
     upToDate: 'کارت‌های امروزِ این جلد تمام شده است.',
     afterReading: (n: number) => `${faDigits(n)} کارت دارد؛ کارت‌های هر فصل بعد از خواندنش به مرور می‌آیند.`,
-    exam: 'آزمون از این جلد',
-    /** Under the exam button of a volume that has questions but no cards. */
-    examPool: (n: number) => `${faDigits(n)} سوال دارد؛ تعداد و زمان آزمون را خودت انتخاب می‌کنی.`,
+    questions: 'سوال‌های این جلد',
     allRead: 'همهٔ فصل‌های این جلد را خوانده‌ای.',
   },
 
-  /** The mock exam: the professor's kind of exam, tried at home. */
-  mock: {
-    title: 'امتحان آزمایشی',
-    titleOf: (course: string) => `امتحان آزمایشی ${course}`,
-    // The grade keeps together at the end of a line.
-    about: 'مثل امتحان استاد: سوال تشریحی، با زمان، نمره\u00a0از\u00a0۲۰.',
-    plan: (questions: number, chapters: number, minutes: number) =>
-      `${faDigits(questions)} سوال از ${faDigits(chapters)} فصلِ خوانده‌شده، ${faDigits(minutes)} دقیقه`,
-    start: 'شروع امتحان آزمایشی',
-    resume: 'ادامهٔ امتحان آزمایشی',
-    notYet: 'سوال‌ها از فصل‌هایی می‌آیند که «خواندم» زده‌ای. اول یک فصل را بخوان.',
-    last: 'آخرین نمره',
-    confirmTitle: 'امتحان آزمایشی',
-    confirmMessage: (questions: number, minutes: number) =>
-      `${faDigits(questions)} سوال تشریحی، ${faDigits(minutes)} دقیقه. جواب هر سوال را روی کاغذ بنویس، بعد کلید نمره را باز کن و نکته‌هایی را که نوشته بودی تیک بزن. نمره آخر امتحان می‌آید.`,
-    go: 'شروع',
-    examTitle: (volume: string) => `امتحان آزمایشی · ${volume}`,
+  /**
+   * The words for exams, the same on every page. «امتحان» is only ever the real one at the
+   * university; what the app gives is «آزمون» or «تمرین».
+   */
+  kinds: {
+    name: { test: 'تستی', written: 'تشریحی', mixed: 'تستی و تشریحی' } satisfies Record<ExamKind, string>,
+    how: {
+      test: 'گزینهٔ درست را انتخاب می‌کنی و خود سایت می‌گوید درست بود یا نه.',
+      written: 'جواب را روی کاغذ می‌نویسی، بعد کلید را باز می‌کنی و نکته‌هایی را که نوشته‌ای تیک می‌زنی.',
+    } satisfies Record<Exclude<ExamKind, 'mixed'>, string>,
+    marks: {
+      test: 'هر جواب درست نمرهٔ کامل دارد و جواب غلط نمرهٔ منفی ندارد.',
+      written: 'نمرهٔ هر سوال به اندازهٔ نکته‌هایی است که تیک می‌زنی: ۳ نکته از ۴ نکته یعنی سه‌چهارم نمره.',
+    } satisfies Record<Exclude<ExamKind, 'mixed'>, string>,
+    difference: 'تستی و تشریحی چه فرقی دارند؟',
   },
 
-  /** The likely questions of the written exam, as the course's content marks them. */
-  likely: {
-    title: 'سوالات امتحانی',
-    entry: (course: string, questions: number) => `${course}: ${faDigits(questions)} سوال تشریحی با حل کامل`,
-    intro: 'مسئله و سوال توضیحی از همهٔ بخش‌های جزوه، هر کدام با حل کامل.',
-    progress: (known: number, total: number) => `${faDigits(known)} از ${faDigits(total)} سوال را کامل جواب داده‌ای`,
-    trial: 'شروع امتحان آزمایشی',
-    trialResume: 'ادامهٔ امتحان آزمایشی',
-    trialPlan: (questions: number, parts: number, minutes: number) =>
-      `${faDigits(questions)} سوال از ${faDigits(parts)} بخش، ${faDigits(minutes)} دقیقه، نمره از ۲۰`,
-    trialTitle: (course: string) => `امتحان آزمایشی: ${course}`,
+  /** What an exam was taken for. */
+  uses: {
+    mock: 'آزمون آزمایشی',
+    practice: 'تمرین',
+    custom: 'آزمون دلخواه',
+    retry: 'تکرار اشتباه‌ها',
+  } satisfies Record<ExamUse, string>,
+
+  /** A course's page of exams. */
+  courseExams: {
+    title: (course: string) => `آزمون‌های ${course}`,
+    mockHint: 'مثل امتحان واقعی: با زمان، و نمره در پایان.',
+    mockPlan: (questions: number, minutes: number) => `${faDigits(questions)} سوال، ${faDigits(minutes)} دقیقه، نمره از ۲۰`,
+    mockStart: 'شروع آزمون آزمایشی',
+    mockResume: 'ادامهٔ آزمون آزمایشی',
+    reach: { read: 'فصل‌های خوانده‌شده', all: 'همهٔ فصل‌ها' },
+    confirmTitle: 'آزمون آزمایشی',
+    confirm: {
+      test: (questions: number, minutes: number) =>
+        `${faDigits(questions)} سوال تستی، ${faDigits(minutes)} دقیقه. جواب‌های درست و نمره در پایان نشان داده می‌شود.`,
+      written: (questions: number, minutes: number) =>
+        `${faDigits(questions)} سوال تشریحی، ${faDigits(minutes)} دقیقه. جواب هر سوال را روی کاغذ بنویس، بعد کلید را باز کن و نکته‌هایی را که نوشته بودی تیک بزن. نمره در پایان می‌آید.`,
+    },
+    go: 'شروع',
+    practice: 'تمرین سوال‌ها',
+    practiceHint: 'بدون زمان؛ جواب را بعد از هر سوال می‌بینی.',
+    custom: 'آزمون دلخواه',
+    customHint: 'فصل‌ها، تعداد سوال و زمان را خودت انتخاب کن.',
+    standing: 'وضعیت سوال‌ها',
+    results: 'نتیجه‌ها',
+    noResults: 'هنوز نتیجه‌ای نیست',
+    noResultsHint: 'نتیجهٔ هر آزمون و تمرین این درس اینجا می‌ماند.',
+    nothing: 'این درس هنوز سوالی ندارد',
+    nothingHint: 'وقتی برای این درس سوال منتشر شود، اینجا می‌آید.',
+    showAll: (n: number) => `نمایش همه (${faDigits(n)})`,
+  },
+
+  /** How questions went the last time they were asked. */
+  mastery: {
+    known: 'بلدی',
+    weak: 'نیاز به تمرین',
+    unseen: 'ندیده‌ای',
+    line: (known: number, total: number) => `${faDigits(known)} از ${faDigits(total)} سوال را بلدی`,
+    explain: '«بلدی» یعنی آخرین بار که این سوال را جواب دادی، کامل درست بود.',
+  },
+
+  /** The grades of a course's or a kind's exams. */
+  grades: {
+    average: 'میانگین',
+    averageNote: (n: number) => (n === 1 ? 'از ۱ آزمون' : `از ${faDigits(n)} آزمون آخر`),
+    last: 'آخرین نمره',
+    best: 'بهترین نمره',
+    rule: 'میانگین فقط از آزمون‌هاست؛ تمرین‌ها نمره ندارند.',
+    chart: 'نمرهٔ آزمون‌های اخیر',
+  },
+
+  /** A course's questions, to practise or to read. */
+  practice: {
+    title: (course: string) => `تمرین ${course}`,
     past: 'از امتحان ترم‌های قبل',
     pastHint: 'این سوال‌ها را خود استاد از امتحان‌های قبلی فرستاده است.',
-    byPart: 'سوال‌های محتمل',
-    byPartHint: 'از روی جزوه و به سبک سوال‌های استاد نوشته شده‌اند. سوال واقعی امتحان نیستند.',
-    kind: 'نوع سوال',
-    kinds: { all: 'همه', problem: 'مسئله', explain: 'توضیحی' },
-    /** A kind with how many questions of it there are: «مسئله (۲۱۶)». */
-    kindCount: (kind: string, n: number) => `${kind} (${faDigits(n)})`,
+    groups: 'سوال‌ها',
+    /** They must never pass for real exam questions. */
+    likelyNote: 'سوال‌ها از روی جزوه و به سبک سوال‌های استاد نوشته شده‌اند؛ سوال واقعی امتحان نیستند.',
+    nature: { all: 'همه', problem: 'مسئله', explain: 'توضیحی' },
+    natureLabel: 'نوع سوال',
+    /** A nature with how many questions of it there are: «مسئله (۲۱۶)». */
+    natureCount: (nature: string, n: number) => `${nature} (${faDigits(n)})`,
     priorityOnly: 'فقط سوال‌های مهم‌تر',
     priorityHint: 'اگر وقت کم داری، از این‌ها شروع کن.',
     priority: 'مهم‌تر',
     pastMark: 'ترم قبل',
+    start: (n: number) => `تمرین ${faDigits(n)} سوال`,
+    startAll: (n: number) => `همهٔ ${faDigits(n)} سوال`,
+    startHint: 'اول سوال‌هایی می‌آید که هنوز جواب نداده‌ای.',
+    examTitle: (subject: string) => `تمرین: ${subject}`,
     /** How many questions, and how many of them to practise first; one number when they are all such. */
-    partMeta: (questions: number, priority: number) => {
+    groupMeta: (questions: number, priority: number) => {
       if (priority === 0) return `${faDigits(questions)} سوال`;
       return priority === questions ? `${faDigits(questions)} سوال مهم‌تر` : `${faDigits(questions)} سوال، ${faDigits(priority)} تا مهم‌تر`;
     },
-    parts: 'بخش‌های جزوه',
-    allParts: 'همهٔ بخش‌ها',
-    practise: (n: number) => `تمرین ${faDigits(n)} سوال از این بخش`,
-    practiseShort: (n: number) => `تمرین ${faDigits(n)} سوال`,
-    practiseHint: 'اول سوال‌هایی می‌آید که هنوز تمرین نکرده‌ای.',
-    practiceTitle: (part: string) => `تمرین: ${part}`,
+    /** Over the list of a source's parts, or of its chapters. */
+    parts: 'بخش‌ها',
     none: 'با این انتخاب سوالی نیست.',
-    /** How a question went the last time it was asked. */
-    standing: { new: 'تمرین‌نشده', correct: 'کامل', partial: 'ناقص', wrong: 'نادرست', skipped: 'بی‌پاسخ' },
-    questionState: (i: number, standing: string) => `سوال ${faDigits(i)}، ${standing}`,
+    /** How a question went the last time it was asked; read aloud for its mark. */
+    standing: { new: 'جواب‌نداده', correct: 'کامل', partial: 'ناقص', wrong: 'نادرست', skipped: 'بی‌پاسخ' },
     lastTime: 'آخرین بار',
     solveFirst: 'اول خودت روی کاغذ جواب بده، بعد جواب را باز کن.',
+    pickFirst: 'یک گزینه را انتخاب کن تا جواب را ببینی.',
+    notCounted: 'این صفحه برای خواندن سوال‌هاست و نتیجه‌اش ثبت نمی‌شود.',
     showSolution: 'نمایش حل کامل',
     showAnswer: 'نمایش جواب کامل',
     solution: 'حل کامل',
     answer: 'جواب کامل',
     points: 'نکته‌هایی که نمره دارند',
     lesson: 'درس‌نامهٔ این سوال',
-    nextPart: 'بخش بعدی',
-    previousPart: 'بخش قبلی',
-    ofChapter: 'سوالات امتحانی این فصل',
-    ofChapterHint: (n: number) => `${faDigits(n)} سوال تشریحی با حل کامل`,
+    ofChapter: 'سوال‌های فصل',
+    questionState: (i: number, standing: string) => `سوال ${faDigits(i)}، ${standing}`,
+    nextGroup: 'بخش بعدی',
+    previousGroup: 'بخش قبلی',
   },
 
   /** How far a set of cards has grown. */
@@ -318,10 +377,8 @@ export const t = {
   chapter: {
     flashcards: 'فلش‌کارت',
     reviewCards: (n: number) => `مرور ${faDigits(n)} کارت این فصل`,
-    practiceCards: 'تمرین آزاد کارت‌های این فصل',
-    quiz: 'آزمونک',
-    /** Under it in a multiple-choice course, where it asks every question of the chapter. */
-    quizWhole: (n: number) => `هر ${faDigits(n)} سوال این فصل، با توضیح بعد از هر جواب`,
+    practiceCards: 'مرور آزاد کارت‌ها',
+    questions: 'سوال‌های فصل',
     readingTime: (n: number) => `${faDigits(n)} دقیقه مطالعه`,
     markRead: 'این فصل را خواندم',
     markedRead: 'خوانده شد',
@@ -338,12 +395,12 @@ export const t = {
 
   review: {
     title: 'مرور',
-    cram: 'تمرین آزاد',
-    practiceHint: 'تمرین آزاد است؛ برنامهٔ مرورت تغییر نمی‌کند.',
+    cram: 'مرور آزاد',
+    practiceHint: 'مرور آزاد است؛ برنامهٔ مرورت تغییر نمی‌کند.',
     /** The two answers of free practice, where only "did I know it" matters. */
     practiceRatings: { forgot: 'بلد نبودم', knew: 'بلد بودم' },
-    practiceFinishedTitle: 'تمرین تمام شد',
-    practiceFinishedMessage: (n: number) => `${faDigits(n)} کارت تمرین کردی.`,
+    practiceFinishedTitle: 'مرور آزاد تمام شد',
+    practiceFinishedMessage: (n: number) => `${faDigits(n)} کارت مرور کردی.`,
     showAnswer: 'نمایش جواب',
     question: 'پرسش',
     answer: 'پاسخ',
@@ -353,8 +410,8 @@ export const t = {
     progress: (i: number, n: number) => `${faDigits(i)} از ${faDigits(n)}`,
     nothingDue: 'فعلاً کارتی برای مرور نیست',
     nothingDueMessage: (when: string | null) =>
-      `${when ? `مرور بعدی: ${when}. ` : ''}هر کارت از ساعت ۸ صبحِ روزِ مرورش آماده می‌شود. اگر الان هم می‌خواهی، تمرین آزاد برنامهٔ مرورت را تغییر نمی‌دهد.`,
-    reviewAll: 'تمرین آزاد همهٔ کارت‌ها',
+      `${when ? `مرور بعدی: ${when}. ` : ''}هر کارت از ساعت ۸ صبحِ روزِ مرورش آماده می‌شود. اگر الان هم می‌خواهی، مرور آزاد برنامهٔ مرورت را تغییر نمی‌دهد.`,
+    reviewAll: 'مرور آزاد همهٔ کارت‌ها',
     sameSession: 'همین جلسه',
     tomorrow: 'فردا',
     inTime: (span: string) => `${span} دیگر`,
@@ -425,34 +482,35 @@ export const t = {
 
   exams: {
     title: 'آزمون',
-    newExam: 'آزمون جدید',
-    newExamHint: 'از فصل‌های دلخواه، آزمون بساز.',
-    history: 'آزمون‌های قبلی',
-    noHistory: 'هنوز آزمونی نداده‌ای',
+    courses: 'آزمون هر درس',
+    latest: 'آخرین نتیجه‌ها',
     inProgress: 'نیمه‌تمام',
-    answered: (a: number, n: number) => `${faDigits(a)} از ${faDigits(n)} پاسخ داده شده`,
-    deleteTitle: 'حذف آزمون',
+    answered: (a: number, n: number) => `${faDigits(a)} از ${faDigits(n)} سوال جواب داده شده`,
+    /** How practice went. It says «درست», or it would read like a grade out of 20. */
+    right: (n: number, total: number) => `${faDigits(n)} از ${faDigits(total)} درست`,
+    deleteTitle: 'حذف از نتیجه‌ها',
     deleteLabel: (title: string) => `حذف ${title}`,
-    deleteMessage: 'این آزمون و پاسخ‌هایش حذف می‌شود.',
+    deleteMessage: 'این نتیجه و پاسخ‌هایش حذف می‌شود.',
+    /** An exam of more than one course, from an earlier version of the app. */
+    manyCourses: (n: number) => `${faDigits(n)} درس`,
+    /** An exam in a list: what it was, and about what. */
+    nameOf: (use: string, subject: string) => `${use}: ${subject}`,
     titleFor: (scope: string) => `آزمون: ${scope}`,
-    mixedTitle: (n: number) => `آزمون ترکیبی (${faDigits(n)} فصل)`,
-    retryTitle: (title: string) => `تکرار اشتباه‌ها — ${title}`,
+    mixedTitle: (course: string, n: number) => `آزمون: ${course} (${faDigits(n)} فصل)`,
+    retryTitle: (subject: string) => `تکرار اشتباه‌ها: ${subject}`,
   },
 
   builder: {
-    title: 'ساخت آزمون',
+    title: 'آزمون دلخواه',
     scope: 'از کدام فصل‌ها؟',
     chaptersOf: (picked: number, total: number) => `${faDigits(picked)} از ${faDigits(total)} فصل`,
     selectAll: 'انتخاب همه',
     selectNone: 'پاک کردن',
     showChapters: 'نمایش فصل‌ها',
     hideChapters: 'بستن فصل‌ها',
-    settings: 'تنظیمات آزمون',
-    sources: 'منبع سوال‌ها',
-    bank: 'بانک سوال',
-    bankHint: 'سوال‌های نوشته‌شدهٔ هر فصل',
-    fromCards: 'از فلش‌کارت‌ها',
-    fromCardsHint: 'سوال تشریحی از روی کارت',
+    settings: 'چه جور آزمونی؟',
+    fromCards: 'از روی فلش‌کارت‌ها هم بپرس',
+    fromCardsHint: 'پرسش هر کارت، یک سوال تشریحی می‌شود.',
     count: 'تعداد سوال',
     available: (n: number) => `${faDigits(n)} سوال در دسترس`,
     timeLimit: 'زمان',
@@ -472,7 +530,7 @@ export const t = {
       `${faDigits(questions)} سوال از ${faDigits(chapters)} فصل، ${time}`,
     summaryNoLimit: 'بدون محدودیت زمان',
     start: 'شروع آزمون',
-    nothingSelected: 'حداقل یک فصل و یک منبع انتخاب کن.',
+    nothingSelected: 'حداقل یک فصل انتخاب کن.',
     noQuestions: 'در فصل‌های انتخاب‌شده سوالی پیدا نشد.',
   },
 
@@ -481,6 +539,9 @@ export const t = {
     submit: 'ثبت جواب',
     finish: 'پایان آزمون',
     finishConfirmTitle: 'پایان آزمون؟',
+    finishPractice: 'پایان تمرین',
+    finishPracticeConfirmTitle: 'پایان تمرین؟',
+    leavePracticeTitle: 'خروج از تمرین؟',
     finishConfirmMessage: (n: number) => `${faDigits(n)} سوال بی‌پاسخ مانده است.`,
     leaveTitle: 'خروج از آزمون؟',
     leaveMessage: 'پاسخ‌هایت ذخیره شده و بعداً می‌توانی ادامه بدهی.',
@@ -518,14 +579,59 @@ export const t = {
   },
 
   result: {
-    title: 'نتیجهٔ آزمون',
-    score: 'نمره',
+    title: 'نتیجه',
     retryMistakes: 'تکرار اشتباه‌ها',
-    newExam: 'آزمون جدید',
+    backToExams: 'آزمون‌های این درس',
     review: 'مرور سوال‌ها',
     filterAll: (n: number) => `همه (${faDigits(n)})`,
     filterMistakes: (n: number) => `اشتباه‌ها (${faDigits(n)})`,
     perfect: 'عالی! همه را درست جواب دادی.',
+    /** Under the number in the middle of practice's dial. */
+    rightOf: (n: number) => `درست از ${faDigits(n)}`,
+    how: 'این نمره از کجا آمد؟',
+    worth: (questions: number, mark: number) => `${faDigits(questions)} سوال داشتی و هر سوال ${faNumber(mark, 2)} نمره داشت.`,
+    sum: (mark: number) => `جمع نمرهٔ سوال‌ها ${faNumber(mark, 2)} از ۲۰ شد (به نزدیک‌ترین ۰٫۲۵ گرد می‌شود).`,
+    noGrade: 'این تمرین بود: نمره ندارد و در میانگین آزمون‌ها حساب نمی‌شود. سوال‌هایی که اشتباه شد، در تمرین بعدی دوباره می‌آید.',
+    byChapter: 'فصل‌ها، از ضعیف‌ترین',
+  },
+
+  /** How the app works, for someone who has just opened it: a short checklist on Today, and a page in settings. */
+  guide: {
+    title: 'راهنمای سایت',
+    settingsHint: 'سایت چطور کار می‌کند، و هر چیز کجاست',
+    start: 'از کجا شروع کنم؟',
+    startHint: 'همین چند قدم، کل کار با سایت است.',
+    dismiss: 'بستن راهنما',
+    progress: (done: number, total: number) => `${faDigits(done)} از ${faDigits(total)} قدم انجام شده`,
+    steps: {
+      course: { title: 'درس اضافه کن', text: 'درس‌هایی را که این ترم داری انتخاب کن.', action: 'انتخاب درس' },
+      read: { title: 'یک فصل بخوان', text: 'آخر فصل «این فصل را خواندم» را بزن تا کارت‌هایش به مرور بیاید.', action: 'خواندن' },
+      review: { title: 'کارت‌ها را مرور کن', text: 'هر روز کارت‌هایی می‌آید که نزدیک است فراموششان کنی.', action: 'مرور' },
+      exam: { title: 'خودت را بسنج', text: 'تمرین کن یا آزمون بده؛ نمره‌ات در «پیشرفت» می‌ماند.', action: 'آزمون' },
+    },
+    more: 'راهنمای کامل',
+    how: 'کار با سایت در چهار قدم',
+    where: 'هر چیز کجاست؟',
+    places: {
+      today: 'کار امروزت: چند کارت مرور کنی و کدام فصل را بخوانی.',
+      library: 'درس‌ها، جلدها و فصل‌ها برای خواندن، و جست‌وجو در جزوه.',
+      exams: 'آزمون، تمرین و نتیجه‌ها، جدا برای هر درس.',
+      progress: 'چقدر خوانده‌ای، چند کارت یاد گرفته‌ای و نمره‌هایت چطور است.',
+    },
+    kinds: 'تستی و تشریحی',
+    uses: 'سه راه برای کار با سوال‌ها',
+    results: 'نتیجه چطور حساب می‌شود؟',
+    resultLines: [
+      'نمرهٔ هر آزمون از ۲۰ است و همهٔ سوال‌ها سهم برابر دارند.',
+      'میانگین هر درس از آزمون‌های اخیرش می‌آید. تمرین و تکرار اشتباه‌ها در میانگین حساب نمی‌شود.',
+      'هر سوال یکی از این سه حالت را دارد: بلدی، نیاز به تمرین، ندیده‌ای. آخرین جوابت آن را تعیین می‌کند.',
+      'نتیجهٔ تستی و تشریحی هیچ‌وقت با هم جمع نمی‌شود.',
+    ],
+    cards: 'مرور و مرور آزاد',
+    cardLines: [
+      'مرور: کارت‌های نوبت امروز. جوابت نوبت بعدی هر کارت را تعیین می‌کند.',
+      'مرور آزاد: هر کارتی، هر وقت. برنامهٔ مرورت تغییر نمی‌کند.',
+    ],
   },
 
   /** Interactive (numbered) figures in lessons and the image viewer. */
@@ -545,7 +651,7 @@ export const t = {
   settings: {
     title: 'تنظیمات',
     account: 'همگام‌سازی و درس‌ها',
-    coursesCount: (n: number) => `${faDigits(n)} درس در کتابخانه`,
+    coursesCount: (n: number) => `${faDigits(n)} درس اضافه کرده‌ای`,
     appearance: 'ظاهر',
     theme: 'پوسته',
     themeOptions: { system: 'خودکار', light: 'روشن', dark: 'تیره' },
@@ -559,12 +665,12 @@ export const t = {
     textSample: 'خاک، بستر زندگی است.',
     study: 'مطالعه',
     newPerDay: 'کارت جدید در روز',
-    newPerDayHint: 'برای هر درس جدا، فقط از فصل‌های خوانده‌شده. اگر درس تاریخ امتحان دارد، اپ خودش پخش می‌کند و این عدد سقف است.',
+    newPerDayHint: 'برای هر درس جدا، فقط از فصل‌های خوانده‌شده. اگر درس تاریخ امتحان دارد، سایت خودش پخش می‌کند و این عدد سقف است.',
     retention: 'هدف یادآوری',
     retentionHint:
       'هر کارت وقتی دوباره می‌آید که احتمال یادآوری‌اش به این عدد برسد. عدد بالاتر یعنی مرور بیشتر. از مرور بعدی هر کارت اعمال می‌شود.',
     haptics: 'لرزش هنگام پاسخ',
-    examDefaults: 'پیش‌فرض آزمون',
+    examDefaults: 'پیش‌فرض آزمون دلخواه',
     data: 'داده‌ها',
     contentVersion: 'نسخهٔ محتوا',
     contentStats: (courses: number, cards: number, questions: number) =>
@@ -584,7 +690,7 @@ export const t = {
         { title: 'همه‌جا', keys: [['جست‌وجو', 'search', '/'], ['پرسش از جزوه', 'A'], ['بستن پنجره', 'Esc']] },
         { title: 'مرور', keys: [['نمایش جواب', 'Space'], ['امتیاز دادن', '1', '2', '3'], ['کارت‌های قبلی', '→'], ['متن درس', 'O'], ['ویرایش سوال', 'E']] },
         { title: 'آزمون', keys: [['نمایش یا ثبت جواب', 'Space'], ['انتخاب جواب یا نکته', '1', '…', '9'], ['سوال قبلی و بعدی', '→', '←']] },
-        { title: 'سوالات امتحانی', keys: [['نمایش جواب', 'Space'], ['سوال قبلی و بعدی', '→', '←'], ['متن درس', 'O']] },
+        { title: 'خواندن سوال‌ها', keys: [['نمایش جواب', 'Space'], ['انتخاب گزینه', '1', '…', '4'], ['سوال قبلی و بعدی', '→', '←'], ['متن درس', 'O']] },
       ],
     } as { title: string; groups: { title: string; keys: string[][] }[] },
   },
@@ -629,7 +735,7 @@ export const t = {
 
   courses: {
     title: 'مدیریت درس‌ها',
-    studying: 'در کتابخانهٔ تو',
+    studying: 'درس‌های تو',
     others: 'درس‌های دیگر',
     none: 'درسی برای افزودن نیست',
     noneMessage: 'وقتی درس تازه‌ای منتشر شود، با همگام‌سازی اینجا دیده می‌شود.',
@@ -640,15 +746,15 @@ export const t = {
     addAndDownload: (size: string) => `افزودن و دریافت (${size})`,
     download: 'دریافت درس',
     remove: 'برداشتن',
-    inLibrary: 'در کتابخانه',
+    inLibrary: 'اضافه شده',
     waiting: 'منتظر دریافت',
     waitingHint: 'با دکمهٔ «دریافت درس» یا همگام‌سازی، به این مرورگر می‌آید.',
     updateWaiting: 'نسخهٔ تازه آماده است',
     updateHint: 'با همگام‌سازی، نسخهٔ تازه جای این نسخه را می‌گیرد. پیشرفتت می‌ماند.',
     archived: 'دیگر ارائه نمی‌شود',
     needsConnection: 'برای دریافت این درس اول با کد دعوت وصل شو.',
-    removeTitle: (title: string) => `«${title}» از کتابخانه برداشته شود؟`,
-    removeMessage: 'درس از کتابخانه برداشته می‌شود ولی پیشرفتت در آن می‌ماند و با افزودن دوباره برمی‌گردد.',
+    removeTitle: (title: string) => `«${title}» از درس‌هایت برداشته شود؟`,
+    removeMessage: 'درس از فهرستت برداشته می‌شود ولی پیشرفتت در آن می‌ماند و با افزودن دوباره برمی‌گردد.',
     removeArchivedMessage:
       'این درس دیگر ارائه نمی‌شود: اگر برداشته شود دوباره نمی‌توانی اضافه‌اش کنی. پیشرفتت در آن می‌ماند.',
     removeConfirm: 'برداشتن',
@@ -779,7 +885,7 @@ export const t = {
     codeHelp: 'در اپ گوشی: تنظیمات، همگام‌سازی، «کد همگام‌سازی». می‌توانی کد را یک‌جا بچسبانی.',
     submit: 'ورود',
     private: 'کد فقط در همین مرورگر و پنهان از صفحه می‌ماند.',
-    preparing: 'دارم کتابخانه‌ات را می‌چینم…',
+    preparing: 'دارم درس‌هایت را می‌چینم…',
     preparingProgress: 'مرورها و پیشرفتت می‌آید…',
     preparingCourses: 'درس‌ها از قفسه برداشته می‌شوند…',
     failed: 'آوردن درس‌ها نیمه‌کاره ماند.',
@@ -789,7 +895,7 @@ export const t = {
 
   shell: {
     main: 'بخش‌های اصلی',
-    shelves: 'قفسهٔ من',
+    courses: 'درس‌های من',
     search: 'بپرس یا جست‌وجو کن',
     skip: 'رفتن به متن صفحه',
     trail: 'مسیر',

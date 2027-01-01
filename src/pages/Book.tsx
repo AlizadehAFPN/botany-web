@@ -1,7 +1,6 @@
 import { useParams } from 'react-router';
 
 import { Page } from '@/app/Page';
-import { encodeScope } from '@/catalog/scope';
 import { useCatalog } from '@/catalog/store';
 import { useNow } from '@/db/queries';
 import { useAskFocus } from '@/features/ask/focus';
@@ -12,9 +11,8 @@ import { GrowthCard } from '@/features/library/components/GrowthCard';
 import { BookStudy, VolumeReadingCard } from '@/features/library/components/Study';
 import styles from '@/features/library/components/library.module.css';
 import { courseArt } from '@/features/library/courseArt';
-import { volumeOf, volumeParts, volumeReading, volumeScope, type Volume } from '@/features/library/shelf';
-import { LikelyCard } from '@/features/quiz/components/LikelyCard';
-import { MockExamCard } from '@/features/quiz/components/MockExamCard';
+import { volumeOf, volumeParts, volumeReading, type Volume } from '@/features/library/shelf';
+import { QuestionsLink } from '@/features/quiz/components/QuestionsLink';
 import { useChapterProgress, useReadCount } from '@/features/reader/hooks';
 import { t } from '@/i18n/fa';
 import { features } from '@/lib/features';
@@ -24,7 +22,7 @@ import { useDark } from '@/ui/theme/mode';
 
 import { NotFoundPage } from './NotFound';
 
-/** An opened volume: its own study, and its contents chapter by chapter. */
+/** An opened volume: the chapter to read next in it, its own review and its questions, and its contents chapter by chapter. */
 export function BookPage() {
   const catalog = useCatalog();
   const { courseId = '', bookId } = useParams();
@@ -59,10 +57,10 @@ export function BookPage() {
           ))}
         </div>
         <div className={styles.bookSide}>
-          <BookStudy volume={volume} now={now} />
           {reading && next ? <VolumeReadingCard chapter={next} kind={reading.kind} /> : progress.data && volume.kind !== 'glossary' ? <AllRead /> : null}
-          {volume.kind === 'jozve' ? <LikelyCard course={course} /> : null}
-          {features.exams && volume.kind === 'jozve' ? <MockExamCard chapterIds={volume.chapterIds} scope={encodeScope(volumeScope(volume))} title={volume.title} /> : null}
+          <BookStudy volume={volume} now={now} />
+          {/* Exams belong to the course (its own page has them); a volume has only its questions. */}
+          {features.exams ? <QuestionsLink volume={volume} /> : null}
           <GrowthCard chapterIds={volume.chapterIds} now={now} tint={tint} className={styles.last} />
         </div>
       </div>

@@ -2,14 +2,21 @@ import { useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { Page } from '@/app/Page';
-import { outOf20, scoreAnswers } from '@/features/quiz/grading';
+import type { Catalog } from '@/catalog/catalog';
+import { chapterLabel } from '@/catalog/labels';
+import { useCatalog } from '@/catalog/store';
+import { courseNameOf } from '@/features/quiz/components/AttemptList';
+import { gradeTone } from '@/features/quiz/components/GradePill';
+import { credit, FULL_MARK, outOf20, scoreAnswers, type Score } from '@/features/quiz/grading';
 import { OutcomePill, QuizItemView } from '@/features/quiz/components/QuizItemView';
 import styles from '@/features/quiz/components/quiz.module.css';
 import { useAttempt, useRetryMistakes } from '@/features/quiz/hooks';
+import { isGraded, subjectOf } from '@/features/quiz/kinds';
+import { courseExamsPath } from '@/features/quiz/paths';
 import type { Attempt, Outcome } from '@/features/quiz/types';
 import { t } from '@/i18n/fa';
 import { faDate, faDigits, faNumber } from '@/lib/format';
-import { Button, HeroCard, Loading, SectionHeader, SegmentedControl, SunDial, Surface, Text } from '@/ui';
+import { Button, Divider, HeroCard, HeroChip, Loading, ProgressBar, SectionHeader, SegmentedControl, SunDial, Surface, Text, TONES } from '@/ui';
 
 import { ExamNotFound } from './Exam';
 
@@ -31,7 +38,13 @@ const PARTS: readonly { outcome: Outcome; color: string }[] = [
   { outcome: 'skipped', color: 'var(--border-strong)' },
 ];
 
+/**
+ * How an exam went: the grade (practice has none, only how many were right), where the grade comes
+ * from, how each chapter went, and every question with its answer. From here one goes on to the
+ * mistakes, or back to the course's exams.
+ */
 function Result({ attempt }: { attempt: Attempt }) {
+  const catalog = useCatalog();
   const navigate = useNavigate();
   const retry = useRetryMistakes();
   const outcomes: Outcome[] = attempt.items.map((_, i) => attempt.answers.get(i)?.outcome ?? 'skipped');
@@ -43,29 +56,39 @@ function Result({ attempt }: { attempt: Attempt }) {
   const shown = attempt.items.map((item, i) => ({ item, i })).filter(({ i }) => !canFilter || filter === 'all' || outcomes[i] !== 'correct');
 
   const retryMistakes = async () => {
-    const id = await retry.mutateAsync({ attempt, title: t.exams.retryTitle(attempt.title) });
+    const id = await retry.mutateAsync({ attempt, title: t.exams.retryTitle(subjectOf(attempt.title)) });
     if (id) void navigate(`/exam/${id}`);
   };
 
+  const graded = isGraded(attempt.use);
+  const subject = subjectOf(attempt.title);
+  const course = attempt.courseIds.length === 1 ? catalog.course(attempt.courseIds[0]) : undefined;
+  const courseName = courseNameOf(catalog, attempt);
+  const chapters = byChapter(catalog, attempt);
+
   return (
-    <Page title={t.result.title} crumbs={[{ label: t.exams.title, to: '/exams' }]}>
+    <Page title={t.result.title} crumbs={[{ label: t.exams.title, to: '/exams' }, ...(course ? [{ label: course.title, to: courseExamsPath(course.id) }] : [])]}>
       <div className={styles.resultGrid}>
         <div className={styles.resultSide}>
           <HeroCard pattern="rings" seed={3} className={styles.mark}>
             <SunDial value={result.ratio} size={180} trackColor="rgb(255 255 255 / 0.22)" rays={40} weight={3.5}>
-              {/* Graded out of 20, as the exam itself is. */}
+              {/* An exam is graded out of 20, as the real one is; practice only counts what was right. */}
               <Text variant="hero" weight="extrabold" color="onHero" style={{ lineHeight: 1.25 }}>
-                {faNumber(outOf20(result.ratio), 2)}
+                {graded ? faNumber(outOf20(result.ratio), 2) : faDigits(result.counts.correct)}
               </Text>
               <Text variant="label" weight="bold" color="onHeroMuted">
-                {t.exam.ofTwenty}
+                {graded ? t.exam.ofTwenty : t.result.rightOf(attempt.items.length)}
               </Text>
             </SunDial>
             <Text as="h1" variant="title" weight="bold" color="onHero" bidi style={{ marginTop: 8 }}>
-              {attempt.title}
+              {subject}
             </Text>
+            <div className={styles.chips}>
+              <HeroChip>{t.uses[attempt.use]}</HeroChip>
+              {attempt.kind ? <HeroChip>{t.kinds.name[attempt.kind]}</HeroChip> : null}
+            </div>
             <Text as="p" variant="label" color="onHeroMuted">
-              {faDate(attempt.finishedAt ?? attempt.startedAt)}
+              {[courseName === subject ? null : courseName, faDate(attempt.finishedAt ?? attempt.startedAt)].filter(Boolean).join(t.common.sep)}
             </Text>
             {mistakes === 0 ? (
               <Text as="p" weight="semibold" color="onHero">
@@ -85,19 +108,46 @@ function Result({ attempt }: { attempt: Attempt }) {
                 </div>
               ))}
             </div>
+            <Divider />
+            <Explanation attempt={attempt} result={result} graded={graded} />
             <div className={styles.after}>
               {mistakes > 0 ? (
                 <Button icon="refresh" loading={retry.isPending} onClick={() => void retryMistakes()}>
                   {`${t.result.retryMistakes} (${faDigits(mistakes)})`}
                 </Button>
               ) : null}
-              <Button to="/exam/new" icon="add" variant={mistakes > 0 ? 'tonal' : 'primary'}>
-                {t.result.newExam}
+              <Button to={course ? courseExamsPath(course.id) : '/exams'} icon="checkbox-outline" variant={mistakes > 0 ? 'tonal' : 'primary'}>
+                {course ? t.result.backToExams : t.exams.title}
               </Button>
             </div>
           </Surface>
         </div>
         <div>
+          {chapters.length > 1 ? (
+            <>
+              <SectionHeader title={t.result.byChapter} />
+              <Surface className={styles.byChapter}>
+                {chapters.map((chapter) => (
+                  <div key={chapter.id}>
+                    <div>
+                      <span className="col grow">
+                        <Text variant="caption" color="faint">
+                          {chapter.label}
+                        </Text>
+                        <Text variant="label" weight="semibold" bidi lines={2}>
+                          {chapter.title}
+                        </Text>
+                      </span>
+                      <Text variant="caption" color="muted" style={{ flex: 'none' }}>
+                        {t.exams.right(chapter.correct, chapter.total)}
+                      </Text>
+                    </div>
+                    <ProgressBar value={chapter.ratio} color={TONES[gradeTone(chapter.ratio)].fg} />
+                  </div>
+                ))}
+              </Surface>
+            </>
+          ) : null}
           <SectionHeader title={t.result.review} />
           {canFilter ? (
             <SegmentedControl
@@ -126,4 +176,58 @@ function Result({ attempt }: { attempt: Attempt }) {
       </div>
     </Page>
   );
+}
+
+/** Where the grade comes from, in numbers the reader can follow; for practice, why there is none. */
+function Explanation({ attempt, result, graded }: { attempt: Attempt; result: Score; graded: boolean }) {
+  const total = attempt.items.length;
+  if (!graded) {
+    return (
+      <Text as="p" variant="caption" color="muted">
+        {t.result.noGrade}
+      </Text>
+    );
+  }
+  const kinds = attempt.kind === 'mixed' ? (['test', 'written'] as const) : attempt.kind ? ([attempt.kind] as const) : [];
+  return (
+    <div className="col" style={{ gap: 5 }}>
+      <Text as="h2" variant="label" weight="bold">
+        {t.result.how}
+      </Text>
+      {[t.result.worth(total, FULL_MARK / total), ...kinds.map((kind) => t.kinds.marks[kind]), t.result.sum(outOf20(result.ratio))].map((line) => (
+        <Text as="p" key={line} variant="caption" color="muted">
+          {line}
+        </Text>
+      ))}
+    </div>
+  );
+}
+
+interface ChapterResult {
+  id: string;
+  label: string;
+  title: string;
+  correct: number;
+  total: number;
+  /** The share of the chapter's marks earned, 0 to 1. */
+  ratio: number;
+}
+
+/** How each chapter of an exam went, the weakest first. Chapters no longer in the content are left out. */
+function byChapter(catalog: Catalog, attempt: Attempt): ChapterResult[] {
+  const rows = new Map<string, { correct: number; total: number; points: number }>();
+  attempt.items.forEach((item, i) => {
+    const row = rows.get(item.chapterId) ?? { correct: 0, total: 0, points: 0 };
+    const answer = attempt.answers.get(i);
+    row.total++;
+    if (answer?.outcome === 'correct') row.correct++;
+    row.points += credit(item, answer?.response);
+    rows.set(item.chapterId, row);
+  });
+  return [...rows]
+    .flatMap(([id, row]) => {
+      const chapter = catalog.chapter(id);
+      return chapter ? [{ id, label: chapterLabel(chapter), title: chapter.title, correct: row.correct, total: row.total, ratio: row.points / row.total }] : [];
+    })
+    .sort((a, b) => a.ratio - b.ratio);
 }

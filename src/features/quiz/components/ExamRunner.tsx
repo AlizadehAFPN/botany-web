@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { FocusFrame } from '@/app/FocusFrame';
 import { keyboardTaken } from '@/app/keyboard';
 import { useBackCloses } from '@/app/overlays';
+import { useGoBack } from '@/app/Page';
 import { useDb } from '@/db/database';
 import { useInvalidateProgress } from '@/db/queries';
 import { t } from '@/i18n/fa';
@@ -12,6 +13,8 @@ import { haptics } from '@/lib/haptics';
 import { Button, confirm, cx, Dialog, Icon, ProgressBar, toast } from '@/ui';
 
 import { grade, isAnswered, keyOf, tickResponse } from '../grading';
+import { isGraded } from '../kinds';
+import { courseExamsPath } from '../paths';
 import { finishAttempt, saveAnswer } from '../storage';
 import type { Attempt, QuizItem, QuizResponse } from '../types';
 import { Navigator, type QuestionState } from './Navigator';
@@ -39,6 +42,9 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
   const invalidate = useInvalidateProgress();
   const total = attempt.items.length;
   const immediate = attempt.config.feedback === 'immediate';
+  const words = isGraded(attempt.use)
+    ? { finish: t.exam.finish, finishTitle: t.exam.finishConfirmTitle, leaveTitle: t.exam.leaveTitle }
+    : { finish: t.exam.finishPractice, finishTitle: t.exam.finishPracticeConfirmTitle, leaveTitle: t.exam.leavePracticeTitle };
 
   const [responses, setResponses] = useState(() => new Map<number, QuizResponse | null>([...attempt.answers].map(([pos, a]) => [pos, a.response])));
   // In immediate-feedback exams, a submitted answer is locked and shows its result.
@@ -141,11 +147,13 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
   const unanswered = states.filter((s) => s === null).length;
 
   const confirmFinish = async () => {
-    if (unanswered > 0 && !(await confirm({ title: t.exam.finishConfirmTitle, message: t.exam.finishConfirmMessage(unanswered), confirm: t.exam.finish, cancel: t.common.cancel }))) return;
+    if (unanswered > 0 && !(await confirm({ title: words.finishTitle, message: t.exam.finishConfirmMessage(unanswered), confirm: words.finish, cancel: t.common.cancel }))) return;
     void finish();
   };
+  // Back to where it was started or picked up; for one opened by its address, to the page that lists it.
+  const goBack = useGoBack(attempt.courseIds.length === 1 ? courseExamsPath(attempt.courseIds[0]) : '/exams');
   const leave = async () => {
-    if (await confirm({ title: t.exam.leaveTitle, message: t.exam.leaveMessage, confirm: t.exam.leave, cancel: t.common.cancel })) void navigate('/exams', { replace: true });
+    if (await confirm({ title: words.leaveTitle, message: t.exam.leaveMessage, confirm: t.exam.leave, cancel: t.common.cancel })) goBack();
   };
 
   // By the keys' places, so they work with a Persian keyboard as well.
@@ -218,7 +226,7 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
           ) : null}
           {endsAtFoot ? null : (
             <Button variant="glass" icon="flag-outline" onClick={() => void confirmFinish()}>
-              {t.exam.finish}
+              {words.finish}
             </Button>
           )}
         </>
@@ -234,7 +242,7 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
             </Button>
           ) : endsAtFoot ? (
             <Button size="lg" icon="flag" onClick={() => void confirmFinish()}>
-              {t.exam.finish}
+              {words.finish}
             </Button>
           ) : (
             <Button size="lg" icon="arrow-forward" iconAfter variant={isAnswered(response) ? 'primary' : 'glass'} onClick={() => go(position + 1)}>

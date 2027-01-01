@@ -1,8 +1,10 @@
 import { useCatalog } from '@/catalog/store';
 import type { Course } from '@/catalog/types';
-import { useCardCounts } from '@/features/flashcards/hooks';
+import { useCardCounts, useExamStarts } from '@/features/flashcards/hooks';
+import { askedIn } from '@/features/quiz/standing';
 import { useReadCount } from '@/features/reader/hooks';
 import { t } from '@/i18n/fa';
+import { calendarDaysBetween } from '@/lib/format';
 import { GoldTag, HeroChip, Icon, ProgressBar, Surface, Text } from '@/ui';
 import { useDark } from '@/ui/theme/mode';
 
@@ -26,10 +28,11 @@ export function CourseCard({ course, now }: { course: Course; now: number }) {
   const due = counts?.due ?? 0;
   const art = courseArt(course);
   const volumes = shelfOf(catalog, course.id);
-  const questions = catalog.chaptersOf(course.id).reduce((n, c) => n + c.questionIds.length, 0);
+  const questions = askedIn(catalog, course.chapterIds).length;
+  const examStart = useExamStarts().get(course.id);
+  const examIn = examStart !== undefined ? calendarDaysBetween(now, examStart) : -1;
   const meta = [
     volumes.length > 1 ? t.shelf.sources(volumes.length) : null,
-    t.common.chapters(course.chapterIds.length),
     counts && counts.total > 0 ? t.common.cards(counts.total) : null,
     questions > 0 ? t.common.questions(questions) : null,
   ].filter(Boolean);
@@ -66,9 +69,15 @@ export function CourseCard({ course, now }: { course: Course; now: number }) {
         <div className={styles.line}>
           <ProgressBar value={total ? read / total : 0} color={dark ? art.onDark : art.onLight} height={7} />
           <Text variant="caption" weight="bold" color="muted" style={{ flex: 'none' }}>
-            {t.common.of(read, total)}
+            {t.progress.read(read, total)}
           </Text>
         </div>
+        {examIn >= 0 ? (
+          <Text variant="caption" weight="semibold" color="accent" className={styles.examIn}>
+            <Icon name="hourglass-outline" size={14} />
+            {t.today.examIn(examIn)}
+          </Text>
+        ) : null}
         <div className={styles.line}>
           <Text variant="caption" color="muted" lines={1} className="grow">
             {meta.join(t.common.sep)}

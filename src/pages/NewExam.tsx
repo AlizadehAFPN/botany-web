@@ -1,16 +1,23 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 
 import { Columns, Page } from '@/app/Page';
 import type { Catalog } from '@/catalog/catalog';
 import { decodeScope, scopeChapterIds } from '@/catalog/scope';
 import { useCatalog } from '@/catalog/store';
+import type { Course } from '@/catalog/types';
 import { useNow } from '@/db/queries';
 import { useRecall } from '@/features/flashcards/hooks';
-import { checkState, CoursePicker } from '@/features/quiz/components/CoursePicker';
+import { CourseHeading } from '@/features/library/components/CourseHeading';
+import { shelfOf, volumeParts } from '@/features/library/shelf';
+import { KindPill } from '@/features/quiz/components/KindPill';
 import styles from '@/features/quiz/components/quiz.module.css';
+import { checkState, VolumePicker } from '@/features/quiz/components/VolumePicker';
 import { defaultExamConfig, useCreateExam } from '@/features/quiz/hooks';
+import { kindOfCourse } from '@/features/quiz/kinds';
 import { examPool } from '@/features/quiz/materialize';
+import { courseExamsPath } from '@/features/quiz/paths';
+import { askedIn } from '@/features/quiz/standing';
 import type { ExamFocus } from '@/features/quiz/types';
 import { t } from '@/i18n/fa';
 import { faDigits, faPercent } from '@/lib/format';
@@ -18,21 +25,34 @@ import { useSettings, type ExamFeedback } from '@/settings/store';
 import { Button, Divider, IconTile, Pill, SectionHeader, SegmentedControl, Stepper, Surface, Text, ToggleRow } from '@/ui';
 
 /**
- * Builds an exam on one page: what it is made from (one row per course, opened only to pick
- * single chapters) beside how it runs. `?scope=` preselects the chapters of a course, a part, a
- * volume or a chapter.
+ * Builds an exam of one course on one page: what it is made from (a row per volume, opened only
+ * to pick single chapters) beside how it runs. `?scope=`: the course, or the part or chapter of it
+ * to start with. Without one there is no course to ask, and the exams page is where one is chosen.
  */
 export function NewExamPage() {
   const catalog = useCatalog();
   const [params] = useSearchParams();
+  const scope = decodeScope(catalog, params.get('scope') ?? undefined);
+  const chapterIds = scope.type === 'all' ? [] : scopeChapterIds(catalog, scope);
+  const course = catalog.course(catalog.chapter(chapterIds[0] ?? '')?.courseId ?? '');
+  return course ? <Builder key={course.id} course={course} initial={chapterIds} /> : <Navigate to="/exams" replace />;
+}
+
+function Builder({ course, initial }: { course: Course; initial: readonly string[] }) {
+  const catalog = useCatalog();
   const navigate = useNavigate();
   const defaults = useSettings();
   const createExam = useCreateExam();
 
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(scopeChapterIds(catalog, decodeScope(catalog, params.get('scope') ?? undefined))));
-  // A course opens by itself only where its chapters are worth seeing: when some of them are picked and some are not.
-  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(catalog.courses.filter((c) => checkState(c.chapterIds, selected) === 'mixed').map((c) => c.id)));
-  const [sources, setSources] = useState({ bank: true, cards: true });
+  const volumes = shelfOf(catalog, course.id);
+  // A question bank is made for exams; the cards are asked only where there is none, or when they are wanted too.
+  const hasBank = askedIn(catalog, course.chapterIds).length > 0;
+  const hasCards = catalog.cardsIn(course.chapterIds).length > 0;
+
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initial));
+  // A volume opens by itself only where its chapters are worth seeing: when some of them are picked and some are not.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(volumes.filter((v) => checkState(v.chapterIds, selected) === 'mixed').map((v) => v.id)));
+  const [sources, setSources] = useState({ bank: true, cards: !hasBank });
   const [count, setCount] = useState(defaults.examQuestionCount);
   const [timeLimit, setTimeLimit] = useState(defaults.examTimeLimit);
   const [feedback, setFeedback] = useState<ExamFeedback>(defaults.examFeedback);
@@ -41,7 +61,7 @@ export function NewExamPage() {
   const now = useNow();
 
   // Keep chapters in content order, whatever order they were ticked in.
-  const allIds = catalog.allChapterIds();
+  const allIds = course.chapterIds.filter((id) => catalog.chapter(id));
   const chapterIds = allIds.filter((id) => selected.has(id));
   const pool = examPool(catalog, { chapterIds, sources });
   const available = pool.questions.length + pool.cards.length;
@@ -61,17 +81,17 @@ export function NewExamPage() {
       return next;
     });
   };
-  const toggleOpened = (courseId: string) =>
+  const toggleOpened = (volumeId: string) =>
     setOpened((prev) => {
       const next = new Set(prev);
-      if (!next.delete(courseId)) next.add(courseId);
+      if (!next.delete(volumeId)) next.add(volumeId);
       return next;
     });
 
   const start = async () => {
     const id = await createExam.mutateAsync({
       config: defaultExamConfig(chapterIds, { count: effectiveCount, sources, focus, timeLimit, feedback }),
-      title: examTitle(catalog, chapterIds),
+      title: examTitle(catalog, course, chapterIds),
     });
     if (id) void navigate(`/exam/${id}`, { replace: true });
     else setError(t.builder.noQuestions);
@@ -97,7 +117,18 @@ export function NewExamPage() {
   );
 
   return (
-    <Page title={t.builder.title} heading={t.builder.title} crumbs={[{ label: t.exams.title, to: '/exams' }]}>
+    <Page
+      title={t.builder.title}
+      crumbs={[
+        { label: t.exams.title, to: '/exams' },
+        { label: course.title, to: courseExamsPath(course.id) },
+      ]}>
+      <CourseHeading course={course} title={t.builder.title} now={now}>
+        <Text variant="label" weight="semibold" color="muted" bidi>
+          {course.title}
+        </Text>
+        <KindPill kind={kindOfCourse(course.id)} />
+      </CourseHeading>
       <Columns
         weights={[1.12, 1]}
         lead={
@@ -115,8 +146,8 @@ export function NewExamPage() {
                 </div>
               }
             />
-            {catalog.courses.map((course) => (
-              <CoursePicker key={course.id} course={course} selected={selected} open={opened.has(course.id)} onOpen={() => toggleOpened(course.id)} onToggle={toggle} />
+            {volumes.map((volume) => (
+              <VolumePicker key={volume.id} volume={volume} course={course} selected={selected} open={opened.has(volume.id)} onOpen={() => toggleOpened(volume.id)} onToggle={toggle} />
             ))}
           </>
         }>
@@ -179,18 +210,18 @@ export function NewExamPage() {
             <Text as="p" variant="caption" color="muted">
               {focus === 'weak' ? t.builder.focusWeakHint : t.builder.focusRandomHint}
             </Text>
-            {recall && recall.seen > 0 ? (
+            {sources.cards && recall && recall.seen > 0 ? (
               <Text as="p" variant="caption" weight="semibold" color="primary">
                 {t.builder.readiness(faPercent(recall.overall))}
               </Text>
             ) : null}
           </div>
-          <Divider />
-          <Text as="p" weight="semibold">
-            {t.builder.sources}
-          </Text>
-          <ToggleRow label={t.builder.bank} description={t.builder.bankHint} value={sources.bank} onChange={(bank) => setSources((s) => ({ ...s, bank }))} />
-          <ToggleRow label={t.builder.fromCards} description={t.builder.fromCardsHint} value={sources.cards} onChange={(cards) => setSources((s) => ({ ...s, cards }))} />
+          {hasBank && hasCards ? (
+            <>
+              <Divider />
+              <ToggleRow label={t.builder.fromCards} description={t.builder.fromCardsHint} value={sources.cards} onChange={(cards) => setSources((s) => ({ ...s, cards }))} />
+            </>
+          ) : null}
         </Surface>
         <Surface className={styles.starter}>{starter}</Surface>
       </Columns>
@@ -201,17 +232,15 @@ export function NewExamPage() {
   );
 }
 
-/** «آزمون: <course, part or chapter>» when the selection is exactly one of them, otherwise a mixed title. */
-function examTitle(catalog: Catalog, chapterIds: readonly string[]): string {
-  if (chapterIds.length === 1) {
-    const chapter = catalog.chapter(chapterIds[0]);
-    if (chapter) return t.exams.titleFor(chapter.title);
-  }
-  if (chapterIds.length === catalog.totals.chapters && catalog.courses.length > 1) return t.exams.titleFor(t.common.all);
+/** «آزمون: <course, volume, part or chapter>» when the selection is exactly one of them, otherwise the course and how many chapters. */
+function examTitle(catalog: Catalog, course: Course, chapterIds: readonly string[]): string {
   const same = (ids: readonly string[]) => ids.length === chapterIds.length && ids.every((id) => chapterIds.includes(id));
-  const course = catalog.courses.find((c) => same(c.chapterIds));
-  if (course) return t.exams.titleFor(course.title);
-  const part = catalog.courses.flatMap((c) => c.parts).find((p) => same(p.chapterIds));
-  if (part) return t.exams.titleFor(part.title);
-  return t.exams.mixedTitle(chapterIds.length);
+  if (same(course.chapterIds)) return t.exams.titleFor(course.title);
+  const chapter = chapterIds.length === 1 ? catalog.chapter(chapterIds[0]) : undefined;
+  if (chapter) return t.exams.titleFor(chapter.title);
+  const volumes = shelfOf(catalog, course.id);
+  const volume = volumes.find((v) => same(v.chapterIds));
+  if (volume) return t.exams.titleFor(volume.title);
+  const part = volumes.flatMap((v) => volumeParts(catalog, v)).find((p) => p.title !== null && same(p.chapters.map((c) => c.id)));
+  return part?.title ? t.exams.titleFor(part.title) : t.exams.mixedTitle(course.title, chapterIds.length);
 }

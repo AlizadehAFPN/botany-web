@@ -2,7 +2,7 @@ export * from './components/Button';
 export { ConfirmHost, confirm, Dialog, toast, ToastHost } from './components/Dialog';
 export {
   Divider, EmptyState, GoldTag, IconTile, Kbd, ListRow, Loading, Ornament, Pill, ProgressBar, SectionHeader, SegmentedControl, StatTile, Stepper, ToggleRow,
-  type SegmentOption,
+  type IconTileProps, type SegmentOption,
 } from './components/Controls';
 export { cx } from './components/cx';
 export { FieldPattern, type FieldPatternKind } from './components/FieldPattern';

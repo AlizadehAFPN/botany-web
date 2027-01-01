@@ -1,4 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
 
 import { getCatalog } from '@/catalog/store';
 import { useDb } from '@/db/database';
@@ -7,8 +9,8 @@ import { loadCardStates } from '@/features/flashcards/storage';
 import { randomId, randomSeed } from '@/lib/random';
 import { getSettings } from '@/settings/store';
 
-import type { LastAnswer } from './likely';
 import { buildExamItems, reshuffle, type WeaknessOf } from './materialize';
+import { gradesOf, isOfCourse, type LastAnswers } from './standing';
 import { createAttempt, deleteAttempt, listAttempts, loadAnswerHistory, loadAttempt, loadLastAnswers } from './storage';
 import type { Attempt, ExamConfig, Outcome } from './types';
 import { weakness } from './weakness';
@@ -38,10 +40,10 @@ export function useLastAnswers() {
   return useQuery({ queryKey: queryKeys.lastAnswers, queryFn: () => loadLastAnswers(db) });
 }
 
-const NONE: ReadonlyMap<string, LastAnswer> = new Map();
+const NONE: LastAnswers = new Map();
 
 /** The same, with nothing answered until it has been read: to show how questions stand. */
-export const useStandings = (): ReadonlyMap<string, LastAnswer> => useLastAnswers().data ?? NONE;
+export const useStandings = (): LastAnswers => useLastAnswers().data ?? NONE;
 
 /** One exam, always read fresh when a page opens it (`isFetchedAfterMount`): the runner takes its starting state from it once. */
 export function useAttempt(id: string) {
@@ -76,9 +78,33 @@ export function useCreateExam() {
   });
 }
 
+/** Creates an exam and opens it. */
+export function useStartExam() {
+  const create = useCreateExam();
+  const navigate = useNavigate();
+  const start = async (config: ExamConfig, title: string) => {
+    const id = await create.mutateAsync({ config, title });
+    if (id) void navigate(`/exam/${id}`);
+  };
+  return { start, busy: create.isPending };
+}
+
+/** One course's exams, newest first: the ones left open, the finished ones, and their grades. Undefined while loading. */
+export function useCourseExams(courseId: string) {
+  const attempts = useAttempts().data;
+  return useMemo(() => {
+    if (!attempts) return undefined;
+    const mine = attempts.filter((a) => isOfCourse(a, courseId));
+    return { open: mine.filter((a) => a.finishedAt === null), finished: mine.filter((a) => a.finishedAt !== null), grades: gradesOf(mine) };
+  }, [attempts, courseId]);
+}
+
 const RETRY_OUTCOMES = new Set<Outcome>(['wrong', 'partial', 'skipped']);
 
-/** Starts a new exam with the questions answered wrong (or not at all) in `attempt`. */
+/**
+ * Starts a new exam with the questions answered wrong (or not at all) in `attempt`. Whatever that
+ * one was, this is practice: no clock, and the answer after each question.
+ */
 export function useRetryMistakes() {
   const db = useDb();
   const invalidate = useInvalidateProgress();
@@ -87,7 +113,15 @@ export function useRetryMistakes() {
       const mistakes = attempt.items.filter((_, i) => RETRY_OUTCOMES.has(attempt.answers.get(i)?.outcome ?? 'skipped'));
       if (mistakes.length === 0) return null;
       const seed = randomSeed();
-      const config: ExamConfig = { ...attempt.config, count: mistakes.length, seed, retryOf: attempt.id };
+      const config: ExamConfig = {
+        chapterIds: [...new Set(mistakes.map((item) => item.chapterId))],
+        count: mistakes.length,
+        sources: attempt.config.sources,
+        timeLimit: 0,
+        feedback: 'immediate',
+        seed,
+        retryOf: attempt.id,
+      };
       const id = randomId('e');
       await createAttempt(db, { id, title, config, items: reshuffle(mistakes, seed), startedAt: Date.now() });
       return id;

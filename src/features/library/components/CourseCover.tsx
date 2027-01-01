@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import type { Course } from '@/catalog/types';
-import { cx, FieldPattern, Glyph, Text } from '@/ui';
+import { cx, FieldPattern, Glyph } from '@/ui';
 
 import { courseArt } from '../courseArt';
 import styles from './library.module.css';
@@ -38,24 +38,6 @@ export function CourseCover({ course, children, watermark = 150, className, styl
         </span>
       ) : null}
       {children}
-    </div>
-  );
-}
-
-/** A row of figures along the foot of a cover (chapters, cards, read), split by faint rules. */
-export function CoverStats({ stats }: { stats: readonly { label: string; value: string }[] }) {
-  return (
-    <div className={styles.stats}>
-      {stats.map((stat) => (
-        <div key={stat.label} className="col">
-          <Text variant="title" weight="extrabold" color="onHero">
-            {stat.value}
-          </Text>
-          <Text variant="caption" color="onHeroMuted">
-            {stat.label}
-          </Text>
-        </div>
-      ))}
     </div>
   );
 }

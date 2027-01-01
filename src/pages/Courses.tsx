@@ -1,7 +1,9 @@
 import { Page } from '@/app/Page';
+import { useCatalog } from '@/catalog/store';
 import { useNow } from '@/db/queries';
 import { useCourseChoices, useSetEnrolled, type CourseChoice } from '@/features/content/hooks';
 import { CourseCover, CourseEmblem } from '@/features/library/components/CourseCover';
+import { askedIn } from '@/features/quiz/standing';
 import styles from '@/features/settings/settings.module.css';
 import { useSyncStatusText } from '@/features/sync/status';
 import { useConnected, useSyncStore } from '@/features/sync/store';
@@ -105,11 +107,15 @@ function statusOf({ enrolled, archived, onDevice, updateWaiting }: CourseChoice)
 }
 
 function CourseCard({ choice, connected }: { choice: CourseChoice; connected: boolean }) {
+  const catalog = useCatalog();
   const { sync, syncing } = useSyncNow();
   const setEnrolled = useSetEnrolled();
   const { course, enrolled, onDevice, archived } = choice;
   const status = statusOf(choice);
-  const meta = [t.common.chapters(course.chapters), course.cards > 0 ? t.common.cards(course.cards) : null, course.questions > 0 ? t.common.questions(course.questions) : null].filter(Boolean);
+  // Of a course that is here, the questions that are asked: the same number as everywhere else on the site.
+  const mine = catalog.course(course.id);
+  const questions = mine ? askedIn(catalog, mine.chapterIds).length : course.questions;
+  const meta = [t.common.chapters(course.chapters), course.cards > 0 ? t.common.cards(course.cards) : null, questions > 0 ? t.common.questions(questions) : null].filter(Boolean);
 
   // Not in this browser yet: it is fetched now, which is what the button said it would do.
   const add = () => setEnrolled.mutate({ courseId: course.id, enrolled: true }, { onSuccess: () => (onDevice ? undefined : sync()) });

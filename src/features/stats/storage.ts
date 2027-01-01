@@ -21,13 +21,3 @@ export async function loadDailyReviewCounts(db: Db, since: number): Promise<Map<
   }
   return counts;
 }
-
-/** Average score (0..1) of the most recent finished exams, or null if there are none. */
-export async function recentExamAverage(db: Db, count = 5): Promise<number | null> {
-  const scores = (await db.getAll('exam_attempt'))
-    .filter((a) => a.finished_at !== null)
-    .sort((a, b) => b.finished_at! - a.finished_at!)
-    .slice(0, count)
-    .flatMap((a) => (a.score === null ? [] : [a.score]));
-  return scores.length > 0 ? scores.reduce((sum, s) => sum + s, 0) / scores.length : null;
-}

@@ -1,31 +1,29 @@
-import { Link } from 'react-router';
-
-import { Columns, Page } from '@/app/Page';
+import { Page } from '@/app/Page';
 import { useCatalog } from '@/catalog/store';
 import type { Course } from '@/catalog/types';
 import { useNow } from '@/db/queries';
-import { GrowthBar, RecallStats } from '@/features/flashcards/components/Growth';
-import { useGrowth, useRecall, useTodayReviewStats } from '@/features/flashcards/hooks';
-import { courseArt } from '@/features/library/courseArt';
+import { useGrowth, useTodayReviewStats } from '@/features/flashcards/hooks';
 import { CourseEmblem } from '@/features/library/components/CourseCover';
-import { outOf20 } from '@/features/quiz/grading';
-import { useAttempts } from '@/features/quiz/hooks';
+import { courseProgressPath } from '@/features/library/components/CourseMenu';
+import { Grade } from '@/features/quiz/components/GradePill';
+import { KIND_LOOK } from '@/features/quiz/components/KindPill';
+import { useAttempts, useCourseExams, useLastAnswers, useStandings } from '@/features/quiz/hooks';
+import { kindOfCourse } from '@/features/quiz/kinds';
+import { addMastery, askedIn, gradesOf, masteryOf, ofKind } from '@/features/quiz/standing';
 import { useReadCount } from '@/features/reader/hooks';
+import { Line } from '@/features/stats/components/Line';
 import styles from '@/features/stats/components/progress.module.css';
 import { StudyFieldCard } from '@/features/stats/components/StudyFieldCard';
-import { useExamAverage, useStreak } from '@/features/stats/hooks';
+import { useStreak } from '@/features/stats/hooks';
 import { t } from '@/i18n/fa';
 import { features } from '@/lib/features';
-import { faDate, faDigits, faNumber, faPercent } from '@/lib/format';
-import { Button, Divider, EmptyState, HeroCard, Icon, IconTile, ProgressBar, SectionHeader, StatTile, SunDial, Surface, Text } from '@/ui';
-import { useDark } from '@/ui/theme/mode';
-
-/** The most exams whose grades stand side by side. */
-const GRADES = 8;
+import { faDigits, faPercent } from '@/lib/format';
+import { Button, EmptyState, HeroCard, Icon, IconTile, SectionHeader, StatTile, Surface, Text } from '@/ui';
 
 /**
  * Progress looks back: the study field of the last weeks with the streak and today's numbers
- * beside it, how far the cards have grown, how far each course has been read, and how the exams went.
+ * beside it, then every course with the same lines (read, cards, questions, grades), and the two
+ * kinds of exam each with numbers of its own. A course opens its own page of progress.
  */
 export function ProgressPage() {
   const catalog = useCatalog();
@@ -43,15 +41,13 @@ export function ProgressPage() {
         <StudyFieldCard now={now} />
         <Figures now={now} />
       </div>
-      <Columns weights={[1, 1.12]} lead={<Cards now={now} />}>
-        <SectionHeader title={t.progress.courses} />
-        <Surface padding={0} className={styles.courses}>
-          {catalog.courses.map((course) => (
-            <CourseRow key={course.id} course={course} />
-          ))}
-        </Surface>
-        {features.exams ? <Exams /> : null}
-      </Columns>
+      <SectionHeader title={t.progress.courses} />
+      <div className={styles.cards}>
+        {catalog.courses.map((course) => (
+          <CourseCard key={course.id} course={course} />
+        ))}
+      </div>
+      {features.exams ? <ByKind /> : null}
     </Page>
   );
 }
@@ -82,117 +78,82 @@ function Figures({ now }: { now: number }) {
   );
 }
 
-/** Every card in the library: how far they have grown and how much would be remembered now. */
-function Cards({ now }: { now: number }) {
+/** One course, with a line for each side of it; a side the course does not have has no line. */
+function CourseCard({ course }: { course: Course }) {
   const catalog = useCatalog();
-  const chapterIds = catalog.allChapterIds();
-  const growth = useGrowth(chapterIds);
-  const recall = useRecall(chapterIds, now);
-  if (!growth || growth.total === 0) return null;
-  return (
-    <>
-      <SectionHeader
-        title={t.progress.cards}
-        action={
-          <Text variant="label" weight="semibold" color="muted" style={{ paddingTop: 3 }}>
-            {t.common.cards(growth.total)}
-          </Text>
-        }
-      />
-      <Surface className="col" style={{ display: 'flex', gap: 20 }}>
-        <GrowthBar counts={growth} />
-        {recall && recall.seenAverage !== null ? (
-          <>
-            <Divider />
-            <RecallStats estimate={recall} />
-          </>
-        ) : null}
-      </Surface>
-    </>
-  );
-}
-
-/** One course: how much of it has been read, and how many of its cards are learned. */
-function CourseRow({ course }: { course: Course }) {
-  const growth = useGrowth(course.chapterIds);
   const { read, total } = useReadCount(course.chapterIds);
-  const art = courseArt(course);
-  const dark = useDark();
+  const growth = useGrowth(course.chapterIds);
+  const mastery = masteryOf(askedIn(catalog, course.chapterIds), useStandings());
+  const average = useCourseExams(course.id)?.grades.average ?? null;
   return (
-    <Link to={`/course/${course.id}`} className={styles.course}>
-      <CourseEmblem course={course} size={54} />
-      <span className={styles.courseText}>
-        <Text weight="bold" lines={1} bidi>
+    <Surface to={courseProgressPath(course.id)} className={styles.lines}>
+      <div className={styles.courseHead}>
+        <CourseEmblem course={course} size={48} />
+        <Text as="h3" weight="bold" bidi lines={2} className="grow">
           {course.title}
         </Text>
-        <ProgressBar value={total ? read / total : 0} color={dark ? art.onDark : art.onLight} height={7} />
-        <span className={styles.courseLines}>
-          <Text variant="caption" color="muted">
-            {t.progress.chaptersRead(read, total)}
-          </Text>
-          {growth && growth.total > 0 ? (
-            <Text variant="caption" color="muted">
-              {t.progress.cardsLearned(growth.grown, growth.total)}
+        <Icon name="chevron-forward" size={18} />
+      </div>
+      {total > 0 ? <Line label={t.progress.reading} value={t.progress.read(read, total)} ratio={read / total} color="var(--primary)" /> : null}
+      {growth && growth.total > 0 ? <Line label={t.progress.cards} value={t.progress.learned(growth.grown, growth.total)} ratio={growth.grown / growth.total} color="var(--accent-bright)" /> : null}
+      {features.exams && mastery.total > 0 ? (
+        <>
+          <Line label={t.progress.questions[kindOfCourse(course.id)]} value={t.progress.known(mastery.known, mastery.total)} ratio={mastery.known / mastery.total} color="var(--success)" />
+          <div className={styles.gradeLine}>
+            <Text variant="label" weight="semibold">
+              {t.progress.grades}
             </Text>
-          ) : null}
-        </span>
-      </span>
-      <Icon name="chevron-forward" size={18} />
-    </Link>
+            {average !== null ? (
+              <Grade score={average} variant="title" />
+            ) : (
+              <Text variant="caption" color="muted">
+                {t.progress.noGrade}
+              </Text>
+            )}
+          </div>
+        </>
+      ) : null}
+    </Surface>
   );
 }
 
-/** How the last exams went: their average out of 20, and each one's grade, the newest at the end. */
-function Exams() {
-  const attempts = useAttempts();
-  const average = useExamAverage();
-  const finished = attempts.data?.filter((a) => a.finishedAt !== null && a.score !== null) ?? [];
-  const last = [...finished].sort((a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0)).slice(0, GRADES);
+/** «تستی» and «تشریحی», each with its own average and its own count of questions; only the kinds the courses here have. */
+function ByKind() {
+  const catalog = useCatalog();
+  const attempts = useAttempts().data;
+  const last = useLastAnswers().data;
+  if (!attempts || !last) return null;
+  const kinds = (['written', 'test'] as const).flatMap((kind) => {
+    const courses = catalog.courses.filter((course) => kindOfCourse(course.id) === kind);
+    const mastery = addMastery(courses.map((course) => masteryOf(askedIn(catalog, course.chapterIds), last)));
+    return mastery.total > 0 ? [{ kind, mastery, grades: gradesOf(ofKind(attempts, kind)) }] : [];
+  });
+  if (kinds.length === 0) return null;
   return (
     <>
-      <SectionHeader
-        title={t.progress.exams}
-        action={
-          <Button to="/exams" variant="glass" size="sm" icon="chevron-forward" iconAfter>
-            {t.progress.allExams}
-          </Button>
-        }
-      />
-      <Surface className={styles.exams}>
-        <div className={styles.average}>
-          {average.data != null ? (
-            <SunDial value={average.data} size={96} rays={36} weight={3} label={t.exam.outOf20(outOf20(average.data))}>
-              <Text variant="title" weight="extrabold">
-                {faNumber(outOf20(average.data), 1)}
-              </Text>
-            </SunDial>
-          ) : (
-            <IconTile icon="ribbon" tone="accent" size={50} />
-          )}
-          <div className="col">
-            <Text weight="semibold">{t.progress.examAverage}</Text>
-            <Text variant="caption" color="muted">
-              {finished.length > 0 ? t.progress.examCount(finished.length) : t.progress.noExams}
-            </Text>
-          </div>
-        </div>
-        {last.length > 1 ? (
-          <div className={styles.grades}>
-            {last.map((attempt, i) => {
-              const mark = outOf20(attempt.score ?? 0);
-              const about = `${attempt.title}${t.common.sep}${faDate(attempt.finishedAt ?? 0)}`;
-              return (
-                <Link key={attempt.id} to={`/exam/${attempt.id}/result`} className={styles.grade} title={about} aria-label={`${about}${t.common.sep}${t.exam.outOf20(mark)}`}>
-                  {faNumber(mark, 2)}
-                  <span className={styles.track}>
-                    <i style={{ height: `${Math.max(4, (attempt.score ?? 0) * 100)}%`, animationDelay: `${i * 50}ms` }} />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
-      </Surface>
+      <SectionHeader title={kinds.length > 1 ? t.progress.byKind : t.progress.byOneKind} />
+      <div className={styles.cards}>
+        {kinds.map(({ kind, mastery, grades }) => {
+          const answered = mastery.known + mastery.weak;
+          return (
+            <Surface key={kind} className={styles.kind}>
+              <IconTile {...KIND_LOOK[kind]} size={50} />
+              <div className="grow">
+                <Text as="h3" weight="bold">
+                  {t.kinds.name[kind]}
+                </Text>
+                <Text as="p" variant="caption" color="muted">
+                  {answered > 0 ? `${t.progress.answered(answered)}${t.common.sep}${t.progress.full(mastery.known)}` : t.progress.noKind[kind]}
+                </Text>
+                <Text as="p" variant="caption" color="muted">
+                  {grades.count > 0 ? `${t.progress.average} ${t.grades.averageNote(grades.recent.length)}` : t.progress.noGrade}
+                </Text>
+              </div>
+              {grades.average !== null ? <Grade score={grades.average} /> : null}
+            </Surface>
+          );
+        })}
+      </div>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 
 import { Page, type Crumb } from '@/app/Page';
 import { chapterLabel } from '@/catalog/labels';
@@ -13,9 +13,8 @@ import { bookPath } from '@/features/library/components/Bookshelf';
 import { reviewPath } from '@/features/library/components/Study';
 import { courseArt } from '@/features/library/courseArt';
 import { shelfOf } from '@/features/library/shelf';
-import { defaultExamConfig, useCreateExam } from '@/features/quiz/hooks';
-import { likelyIn, NO_FILTER } from '@/features/quiz/likely';
-import { likelyQuestionPath } from '@/features/quiz/likelyPaths';
+import { chapterQuestionsPath } from '@/features/quiz/paths';
+import { askedIn } from '@/features/quiz/standing';
 import { Contents, ContentsCard, useHeadingInView, useHeadings } from '@/features/reader/components/Contents';
 import styles from '@/features/reader/components/reader.module.css';
 import { ReadingLine } from '@/features/reader/components/ReadingLine';
@@ -24,7 +23,7 @@ import { isGlossary } from '@/features/reader/next';
 import { readingMinutes } from '@/features/reader/readingTime';
 import { decodeTarget } from '@/features/search/passages';
 import { t } from '@/i18n/fa';
-import { asksChoice, features } from '@/lib/features';
+import { features } from '@/lib/features';
 import { faPercent } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/settings/store';
@@ -72,7 +71,7 @@ function Reader({ chapter }: { chapter: Chapter }) {
       <div className={styles.grid}>
         <aside className={styles.side}>
           <ContentsCard headings={headings} current={current} />
-          <Tools study={study} />
+          <Tools chapter={chapter} study={study} />
         </aside>
         <article ref={paper} data-paper className={styles.paper}>
           <div className={styles.text}>
@@ -84,19 +83,16 @@ function Reader({ chapter }: { chapter: Chapter }) {
 
       <div data-glass className={styles.dock}>
         {study.hasCards ? (
+          // In few words: it shares a narrow row with the questions.
           <Button to={study.reviewTo} variant="onHero" icon={study.waiting > 0 ? 'albums' : 'shuffle'}>
-            {study.waiting > 0 ? t.chapter.reviewCards(study.waiting) : t.library.practiceCourse}
+            {study.waiting > 0 ? t.book.review(study.waiting) : t.library.practiceCourse}
           </Button>
         ) : null}
-        {study.hasQuiz ? (
-          // Beside the cards it is a small button; in a chapter with questions only, it is the one.
-          study.hasCards ? (
-            <IconButton look="plain" icon="checkbox-outline" label={t.chapter.quiz} busy={study.starting} onClick={study.startQuiz} size={46} />
-          ) : (
-            <Button variant="onHero" icon="checkbox" loading={study.starting} onClick={study.startQuiz}>
-              {t.chapter.quiz}
-            </Button>
-          )
+        {study.hasQuestions ? (
+          // Beside the cards it is the second button; in a chapter with questions only, it is the one.
+          <Button to={chapterQuestionsPath(chapter.id)} variant={study.hasCards ? 'glass' : 'onHero'} icon={study.hasCards ? undefined : 'checkbox'}>
+            {t.chapter.questions}
+          </Button>
         ) : null}
         <IconButton look="plain" icon="list" label={t.chapter.contentsAndSize} onClick={() => setContentsOpen(true)} size={46} />
       </div>
@@ -112,49 +108,31 @@ function Reader({ chapter }: { chapter: Chapter }) {
   );
 }
 
-/** What can be done with a chapter: review its cards, take a short quiz, mark it read. */
+/** What can be done with a chapter: review its cards, go to its questions, mark it read. */
 function useChapterStudy(chapter: Chapter) {
+  const catalog = useCatalog();
   const now = useNow();
-  const navigate = useNavigate();
   const ids = [chapter.id];
   const counts = useCardCounts(ids, now);
   const fresh = useNewCardsToday(ids, now) ?? 0;
   const awaiting = useCardsAwaitingRead(ids) ?? 0;
   const progress = useChapterProgress();
   const setCompleted = useSetChapterCompleted();
-  const createExam = useCreateExam();
   const done = progress.data?.get(chapter.id)?.completedAt != null;
   const hasCards = chapter.cardIds.length > 0;
   const waiting = (counts?.due ?? 0) + fresh;
-  // A chapter of a multiple-choice course is practised whole: every question it has, once.
-  const whole = features.exams && asksChoice(chapter.courseId) ? chapter.questionIds.length : 0;
   return {
     done,
     awaiting,
     waiting,
     hasCards,
-    hasQuiz: features.exams && (chapter.questionIds.length > 0 || hasCards),
-    /** How many questions the quiz asks when it asks all of them; 0 when it is a short one, picked from the chapter. */
-    whole,
-    // With nothing waiting it goes straight to free practice, not to an empty review.
+    hasQuestions: features.exams && askedIn(catalog, ids).length > 0,
+    // With nothing waiting it goes straight to free review, not to an empty one.
     reviewTo: reviewPath(encodeScope({ type: 'chapter', id: chapter.id }), waiting > 0 ? 'due' : 'all'),
-    starting: createExam.isPending,
     toggleDone: () => {
       if (!done) haptics.success();
       setCompleted.mutate({ chapterId: chapter.id, completed: !done });
     },
-    startQuiz: () =>
-      createExam.mutate(
-        {
-          config: defaultExamConfig([chapter.id], { timeLimit: 0, feedback: 'immediate', ...(whole > 0 ? { count: whole, sources: { bank: true, cards: false } } : {}) }),
-          title: t.exams.titleFor(chapter.title),
-        },
-        {
-          onSuccess: (id) => {
-            if (id) void navigate(`/exam/${id}`);
-          },
-        },
-      ),
   };
 }
 
@@ -200,17 +178,17 @@ const Meta = ({ icon, children }: { icon: IconName; children: ReactNode }) => (
 );
 
 /** Beside the paper, always at hand. */
-function Tools({ study }: { study: ChapterStudy }) {
+function Tools({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
   return (
     <div data-glass className={styles.tools}>
       {study.hasCards ? (
         <Button to={study.reviewTo} variant="onHero" icon={study.waiting > 0 ? 'albums' : 'shuffle'} full>
-          {study.waiting > 0 ? t.chapter.reviewCards(study.waiting) : t.library.practiceCourse}
+          {study.waiting > 0 ? t.chapter.reviewCards(study.waiting) : t.chapter.practiceCards}
         </Button>
       ) : null}
-      {study.hasQuiz ? (
-        <Button variant={study.hasCards ? 'glass' : 'onHero'} icon={study.hasCards ? 'checkbox-outline' : 'checkbox'} loading={study.starting} onClick={study.startQuiz} full>
-          {t.chapter.quiz}
+      {study.hasQuestions ? (
+        <Button to={chapterQuestionsPath(chapter.id)} variant={study.hasCards ? 'glass' : 'onHero'} icon={study.hasCards ? 'checkbox-outline' : 'checkbox'} full>
+          {t.chapter.questions}
         </Button>
       ) : null}
       <Button variant="glass" icon={study.done ? 'checkmark-circle' : 'checkmark-circle-outline'} onClick={study.toggleDone} full>
@@ -235,7 +213,7 @@ function TextSize() {
   );
 }
 
-/** Where the text ends: take its quiz where that is what the chapter is for, ask, try its exam questions, mark it read, and go on to the next chapter. */
+/** Where the text ends: ask, mark it read, and go on to the next chapter. Its cards and its questions are always at hand (Tools, the dock). */
 function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
   const catalog = useCatalog();
   const dark = useDark();
@@ -247,26 +225,9 @@ function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
   const at = order.indexOf(chapter.id);
   const next = catalog.chapter(order[at + 1] ?? '');
   const previous = catalog.chapter(order[at - 1] ?? '');
-  const likely = features.exams ? likelyIn(catalog, [chapter.id]) : [];
   return (
     <div className={styles.end}>
       <Ornament />
-      {study.whole > 0 ? (
-        <Surface padding={16} onClick={study.startQuiz} className={styles.docked}>
-          <span className={styles.way}>
-            <IconTile icon="checkbox" tone="accent" size={44} />
-            <span className="col grow">
-              <Text weight="bold">{t.chapter.quiz}</Text>
-              <Text variant="caption" color="muted">
-                {t.chapter.quizWhole(study.whole)}
-              </Text>
-            </span>
-            <span className={styles.go}>
-              <Icon name="arrow-forward" size={18} />
-            </span>
-          </span>
-        </Surface>
-      ) : null}
       <Surface padding={16} onClick={openAsk}>
         <span className={styles.way}>
           <IconTile icon="chatbubbles" size={44} />
@@ -281,22 +242,6 @@ function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
           </span>
         </span>
       </Surface>
-      {likely.length > 0 ? (
-        <Surface padding={16} to={likelyQuestionPath(chapter.courseId, likely[0].id, { ...NO_FILTER, chapterId: chapter.id })}>
-          <span className={styles.way}>
-            <IconTile glyph="file-question-outline" tone="accent" size={44} />
-            <span className="col grow">
-              <Text weight="bold">{t.likely.ofChapter}</Text>
-              <Text variant="caption" color="muted">
-                {t.likely.ofChapterHint(likely.length)}
-              </Text>
-            </span>
-            <span className={styles.go}>
-              <Icon name="arrow-forward" size={18} />
-            </span>
-          </span>
-        </Surface>
-      ) : null}
       <Button size="lg" full variant={study.done ? 'tonal' : 'primary'} icon={study.done ? 'checkmark-circle' : 'checkmark-circle-outline'} onClick={study.toggleDone}>
         {study.done ? t.chapter.markedRead : t.chapter.markRead}
       </Button>

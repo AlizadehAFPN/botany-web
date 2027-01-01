@@ -1,10 +1,14 @@
 import { chapterLabel } from '@/catalog/labels';
 import { useCatalog } from '@/catalog/store';
 import type { Course } from '@/catalog/types';
-import { CourseEmblem } from '@/features/library/components/CourseCover';
+import { coverSize } from '@/features/library/bookArt';
+import { BookCover } from '@/features/library/components/BookCover';
+import { courseGlyph } from '@/features/library/courseArt';
+import { volumeParts, type Volume } from '@/features/library/shelf';
 import { t } from '@/i18n/fa';
 import { cx, Icon, Surface, Text } from '@/ui';
 
+import { askedIn } from '../standing';
 import styles from './quiz.module.css';
 
 export type CheckState = 'on' | 'off' | 'mixed';
@@ -30,24 +34,28 @@ function Box({ state, label, onChange }: { state: CheckState; label: string; onC
   );
 }
 
-export interface CoursePickerProps {
+export interface VolumePickerProps {
+  volume: Volume;
   course: Course;
   selected: ReadonlySet<string>;
-  /** Whether the course's chapters are shown under it. */
+  /** Whether the volume's chapters are shown under it. */
   open: boolean;
   onOpen: () => void;
   onToggle: (ids: readonly string[], on: boolean) => void;
 }
 
+/** How wide an ordinary book stands in a row. */
+const COVER_UNIT = 32;
+
 /**
- * A course as one row: its box ticks every chapter at once, the rest of the row opens the
+ * A volume as one row: its box ticks every chapter at once, the rest of the row opens the
  * chapters (grouped by part, each part with a box of its own) to pick among them.
  */
-export function CoursePicker({ course, selected, open, onOpen, onToggle }: CoursePickerProps) {
+export function VolumePicker({ volume, course, selected, open, onOpen, onToggle }: VolumePickerProps) {
   const catalog = useCatalog();
-  const parts = catalog.partsOf(course.id);
-  const state = checkState(course.chapterIds, selected);
-  const ticked = course.chapterIds.filter((id) => selected.has(id)).length;
+  const parts = volumeParts(catalog, volume);
+  const state = checkState(volume.chapterIds, selected);
+  const ticked = volume.chapterIds.filter((id) => selected.has(id)).length;
   const grouped = parts.length > 1;
   return (
     <Surface className={styles.course} padding={0}>
@@ -56,22 +64,24 @@ export function CoursePicker({ course, selected, open, onOpen, onToggle }: Cours
           type="button"
           onClick={onOpen}
           aria-expanded={open}
-          aria-label={`${open ? t.builder.hideChapters : t.builder.showChapters}: ${course.title}`}
+          aria-label={`${open ? t.builder.hideChapters : t.builder.showChapters}: ${volume.title}`}
           className={styles.courseMain}
           style={{ order: 1, paddingInlineStart: 0, paddingInlineEnd: 20 }}>
-          <CourseEmblem course={course} size={46} />
+          <span aria-hidden style={{ flex: 'none', width: coverSize(volume.kind, COVER_UNIT).width }}>
+            <BookCover book={volume} glyph={courseGlyph(course)} mini />
+          </span>
           <span className="col grow">
             <Text weight="bold" bidi lines={2}>
-              {course.title}
+              {volume.title}
             </Text>
             <Text variant="caption" color={state === 'off' ? 'muted' : 'primary'} weight={state === 'off' ? 'regular' : 'semibold'}>
-              {t.builder.chaptersOf(ticked, course.chapterIds.length)}
+              {t.builder.chaptersOf(ticked, volume.chapterIds.length)}
             </Text>
           </span>
           <Icon name="chevron-down" size={19} />
         </button>
         <label className={styles.boxTarget}>
-          <Box state={state} label={course.title} onChange={() => onToggle(course.chapterIds, state !== 'on')} />
+          <Box state={state} label={volume.title} onChange={() => onToggle(volume.chapterIds, state !== 'on')} />
         </label>
       </div>
       <div className={styles.chapters} data-open={open}>
@@ -99,7 +109,7 @@ export function CoursePicker({ course, selected, open, onOpen, onToggle }: Cours
                       <Text bidi>{chapter.title}</Text>
                     </span>
                     <Text variant="caption" color="muted" style={{ flex: 'none' }}>
-                      {t.common.questions(chapter.questionIds.length + chapter.cardIds.length)}
+                      {t.common.questions(askedIn(catalog, [chapter.id]).length)}
                     </Text>
                   </label>
                 ))}

@@ -52,7 +52,7 @@ export function SettingsPage() {
   );
 }
 
-/** Sync and the course list: each a page of its own, with where it stands on the row. */
+/** Sync, the course list and the guide to the site: each a page of its own. */
 function Account() {
   const catalog = useCatalog();
   const connected = useConnected();
@@ -70,6 +70,8 @@ function Account() {
         />
         <Divider />
         <ListRow title={t.courses.title} subtitle={t.settings.coursesCount(catalog.totals.courses)} leading={<IconTile icon="library-outline" size={44} />} to="/courses" />
+        <Divider />
+        <ListRow title={t.guide.title} subtitle={t.guide.settingsHint} leading={<IconTile icon="help-circle-outline" tone="accent" size={44} />} to="/guide" />
       </Surface>
     </>
   );

@@ -9,7 +9,7 @@ import styles from './Root.module.css';
 
 /** The main pages on a phone, within reach of the thumb. */
 export function TabBar() {
-  const section = sectionOf(useLocation().pathname);
+  const section = sectionOf(useLocation());
   return (
     <nav data-glass className={styles.tabs} aria-label={t.shell.main}>
       {NAV.map((item) => {

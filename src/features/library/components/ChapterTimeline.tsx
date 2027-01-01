@@ -2,8 +2,10 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 
 import { chapterLabel } from '@/catalog/labels';
+import { useCatalog } from '@/catalog/store';
 import type { Chapter } from '@/catalog/types';
 import { useCardCounts } from '@/features/flashcards/hooks';
+import { askedIn } from '@/features/quiz/standing';
 import { useChapterProgress } from '@/features/reader/hooks';
 import { readingMinutes } from '@/features/reader/readingTime';
 import { t } from '@/i18n/fa';
@@ -45,10 +47,11 @@ export function ChapterTimeline({ chapters, now, tint, nextId }: ChapterTimeline
 function ChapterRow({ chapter, now, read, next, stem }: { chapter: Chapter; now: number; read: boolean; next: boolean; stem: CSSProperties }) {
   const due = useCardCounts([chapter.id], now)?.due ?? 0;
   const minutes = readingMinutes(chapter.summary);
+  const questions = askedIn(useCatalog(), [chapter.id]).length;
   const meta = [
     minutes > 0 ? t.common.minutes(minutes) : null,
     chapter.cardIds.length ? t.common.cards(chapter.cardIds.length) : null,
-    chapter.questionIds.length ? t.common.questions(chapter.questionIds.length) : null,
+    questions > 0 ? t.common.questions(questions) : null,
   ]
     .filter(Boolean)
     .join(t.common.sep);

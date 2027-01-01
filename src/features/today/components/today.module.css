@@ -59,29 +59,10 @@ a.step:hover > svg { transform: translateX(-4px) scaleX(-1) !important; color: v
 .parts > span { display: flex; align-items: center; gap: 7px; font-size: var(--t-caption); font-weight: 500; color: var(--text-muted); }
 .parts i { width: 10px; height: 10px; border-radius: 3px; }
 
-/* «قفسهٔ من»: every course as a small shelf of its volumes. */
-.shelves { padding: 8px 10px; }
-.shelf { display: flex; align-items: center; gap: 18px; padding: 14px 12px; border-radius: 18px; transition: background-color 0.18s; }
-.shelf + .shelf { margin-top: 1px; box-shadow: 0 -1px 0 -0px var(--border); }
-.shelf:hover { background: var(--surface-hover); }
-.miniShelf { flex: none; }
-.miniCovers { display: flex; align-items: flex-end; gap: 4px; min-width: 104px; padding-inline: 6px; justify-content: center; }
-.miniCovers > * { transition: transform 0.35s var(--ease-out); }
-.shelf:hover .miniCovers > *:nth-child(1) { transform: translateY(-4px); }
-.shelf:hover .miniCovers > *:nth-child(2) { transform: translateY(-4px); transition-delay: 0.04s; }
-.shelf:hover .miniCovers > *:nth-child(3) { transform: translateY(-4px); transition-delay: 0.08s; }
-.miniBoard { height: 6px; border-radius: 2px 2px 3px 3px; background: linear-gradient(to bottom, rgb(255 255 255 / 0.25), transparent 50%, rgb(0 0 0 / 0.22)), var(--wood); box-shadow: 0 4px 8px -3px rgb(0 10 5 / 0.45); }
-.shelfText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tag { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 56px; padding: 6px 10px; border-radius: 4px 18px 4px 18px; background: var(--accent-bright); color: var(--accent-ink); line-height: 1.45; font-size: var(--t-caption); font-weight: 600; }
-.tag b { font-size: var(--t-title); font-weight: 800; }
-.chevron { color: var(--text-faint); }
-
 @media (max-width: 759.98px) {
   .leaf { gap: 18px; }
   .now { gap: 18px; }
   .stalk, .none { width: 24px; }
   .plot { height: 118px; }
   .weekLeaf { width: 21px; height: 21px; }
-  .shelf { gap: 14px; padding: 12px 8px; }
-  .miniCovers { min-width: 88px; padding-inline: 4px; }
 }

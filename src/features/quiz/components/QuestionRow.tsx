@@ -1,15 +1,15 @@
 import type { CSSProperties } from 'react';
 import { Link, type To } from 'react-router';
 
-import type { OpenQuestion } from '@/catalog/types';
+import type { Question } from '@/catalog/types';
 import { plainText } from '@/features/search/search';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
 import { cx, Icon, Pill, Text, type IconName } from '@/ui';
 
-import { isPast, isPriority, isProblem } from '../likely';
+import { isLikely, isPast, isPriority, isProblem } from '../bank';
 import type { Outcome } from '../types';
-import styles from './likely.module.css';
+import styles from './questions.module.css';
 
 const MARKS: Record<Outcome, { icon: IconName; color: string } | null> = {
   correct: { icon: 'checkmark', color: 'var(--success)' },
@@ -18,27 +18,29 @@ const MARKS: Record<Outcome, { icon: IconName; color: string } | null> = {
   skipped: null,
 };
 
-/** What kind of question it is, and whether it is the professor's own or one to practise first. */
-export function LikelyPills({ question }: { question: OpenQuestion }) {
+/** What the content's tags say of a question: a problem or an explanation, the professor's own, one to practise first. */
+export function QuestionPills({ question }: { question: Question }) {
+  const tagged = isLikely(question) || isProblem(question);
+  if (!tagged && !isPast(question) && !isPriority(question)) return null;
   return (
     <span className={styles.pills}>
-      <Pill size="sm">{isProblem(question) ? t.likely.kinds.problem : t.likely.kinds.explain}</Pill>
+      {tagged ? <Pill size="sm">{isProblem(question) ? t.practice.nature.problem : t.practice.nature.explain}</Pill> : null}
       {isPast(question) ? (
         <Pill tone="primary" icon="school" size="sm">
-          {t.likely.pastMark}
+          {t.practice.pastMark}
         </Pill>
       ) : null}
       {isPriority(question) ? (
         <Pill tone="accent" icon="star" size="sm">
-          {t.likely.priority}
+          {t.practice.priority}
         </Pill>
       ) : null}
     </span>
   );
 }
 
-/** A likely question in a list: how it went the last time it was asked (its number before that), the start of its text, and its kind. */
-export function LikelyRow({ question, number, outcome, to }: { question: OpenQuestion; number: number; outcome: Outcome | undefined; to: To }) {
+/** A question in a list: how it went the last time it was asked (its number before that), the start of its text, and what its tags say. */
+export function QuestionRow({ question, number, outcome, to }: { question: Question; number: number; outcome: Outcome | undefined; to: To }) {
   const mark = outcome ? MARKS[outcome] : null;
   return (
     <Link to={to} className={styles.row}>
@@ -48,8 +50,8 @@ export function LikelyRow({ question, number, outcome, to }: { question: OpenQue
       <Text lines={3} bidi className={styles.rowText}>
         {plainText(question.prompt)}
       </Text>
-      <span className="sr-only">{t.likely.standing[outcome ?? 'new']}</span>
-      <LikelyPills question={question} />
+      <span className="sr-only">{t.practice.standing[outcome ?? 'new']}</span>
+      <QuestionPills question={question} />
       <Icon name="chevron-forward" size={16} className={styles.chevron} />
     </Link>
   );

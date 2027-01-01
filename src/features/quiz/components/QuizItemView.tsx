@@ -32,10 +32,12 @@ export interface QuizItemViewProps {
   onReveal?: () => void;
   /** Already on paper (the list of results): the question gets no card of its own. */
   inCard?: boolean;
+  /** Above the question, on its card. */
+  head?: ReactNode;
 }
 
 export function QuizItemView(props: QuizItemViewProps) {
-  const { item, response, mode, inCard } = props;
+  const { item, response, mode, inCard, head } = props;
   const scale = useSettings((s) => s.textScale);
   const showResult = mode !== 'answering';
   // On the result page each card says at its top how its question went.
@@ -49,6 +51,7 @@ export function QuizItemView(props: QuizItemViewProps) {
   }, [outcome]);
   const prompt = (
     <>
+      {head}
       {item.origin === 'card' ? (
         <div>
           <Pill icon="albums-outline" size="sm">

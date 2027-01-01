@@ -1,28 +1,28 @@
 import { Link } from 'react-router';
 
-import type { OpenQuestion } from '@/catalog/types';
+import type { Question } from '@/catalog/types';
 import { plainText } from '@/features/search/search';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
 import { cx, Text } from '@/ui';
 import { useCurrentInView } from '@/ui/currentInView';
 
-import { countKnown, type LastAnswer } from '../likely';
-import styles from './likely.module.css';
+import { masteryOf, type LastAnswers } from '../standing';
+import styles from './questions.module.css';
 import quiz from './quiz.module.css';
 
-export interface LikelyGroup {
+export interface MapGroup {
   /** The chapter the questions are of; null where there is only one group, named by the map's title. */
   title: string | null;
-  questions: readonly OpenQuestion[];
+  questions: readonly Question[];
 }
 
-export interface LikelyMapProps {
+export interface QuestionMapProps {
   title: string;
-  groups: readonly LikelyGroup[];
+  groups: readonly MapGroup[];
   currentId: string;
-  answers: ReadonlyMap<string, LastAnswer>;
-  pathOf: (question: OpenQuestion) => string;
+  answers: LastAnswers;
+  pathOf: (question: Question) => string;
   /** A question has been picked. */
   onGo?: () => void;
   /** Beside the question, on a pane of glass; otherwise in a window of its own. */
@@ -30,7 +30,7 @@ export interface LikelyMapProps {
 }
 
 /** The questions read together, as numbered leaves chapter by chapter: how each one stands, and a way to any of them. */
-export function LikelyMap({ title, groups, currentId, answers, pathOf, onGo, panel }: LikelyMapProps) {
+export function QuestionMap({ title, groups, currentId, answers, pathOf, onGo, panel }: QuestionMapProps) {
   const body = useCurrentInView<HTMLDivElement>(currentId);
   const questions = groups.flatMap((group) => group.questions);
   const numbers = new Map(questions.map((q, i) => [q.id, i + 1]));
@@ -41,7 +41,7 @@ export function LikelyMap({ title, groups, currentId, answers, pathOf, onGo, pan
           {title}
         </Text>
         <Text variant="caption" color="muted" style={{ flex: 'none' }}>
-          {t.common.of(countKnown(questions, answers), questions.length)}
+          {t.common.of(masteryOf(questions, answers).known, questions.length)}
         </Text>
       </div>
       <div ref={body} className={styles.mapBody}>
@@ -65,7 +65,7 @@ export function LikelyMap({ title, groups, currentId, answers, pathOf, onGo, pan
                     className={quiz.number}
                     data-state={outcome && outcome !== 'skipped' ? outcome : undefined}
                     aria-current={question.id === currentId ? 'page' : undefined}
-                    aria-label={t.likely.questionState(number, t.likely.standing[outcome ?? 'new'])}
+                    aria-label={t.practice.questionState(number, t.practice.standing[outcome ?? 'new'])}
                     title={startOf(plainText(question.prompt))}>
                     {faDigits(number)}
                   </Link>

@@ -25,9 +25,9 @@ import styles from './Root.module.css';
 /** The way around the site, beside every page: the main pages, the courses, and sync. `rail`: icons only. */
 export function Sidebar({ rail }: { rail: boolean }) {
   const catalog = useCatalog();
-  const { pathname } = useLocation();
+  const location = useLocation();
   const params = useParams();
-  const section = sectionOf(pathname);
+  const section = sectionOf(location);
   const chapter = params.chapterId ? catalog.chapter(params.chapterId) : undefined;
   const openCourse = params.courseId ?? chapter?.courseId;
   const openBook = params.bookId ?? (chapter ? catalog.bookOf(chapter.id)?.id : undefined);
@@ -60,7 +60,7 @@ export function Sidebar({ rail }: { rail: boolean }) {
       </nav>
       {rail ? null : (
         <div className={styles.shelfTitle}>
-          {t.shell.shelves}
+          {t.shell.courses}
           <Link to="/courses" title={t.library.manageCourses} aria-label={t.library.manageCourses}>
             <Icon name="add" size={17} />
           </Link>
