@@ -53,7 +53,7 @@ export interface ExamConfig {
   /** Show right/wrong after each question, or only at the end. */
   feedback: 'immediate' | 'end';
   seed: number;
-  /** Exactly these bank questions, in this order, picked beforehand (likely.ts); `chapterIds` and `count` then only describe them. */
+  /** Exactly these bank questions, in this order, picked beforehand (bank.ts); `chapterIds` and `count` then only describe them. */
   questionIds?: string[];
   /** Set when the exam re-asks the mistakes of an earlier attempt. */
   retryOf?: string;
