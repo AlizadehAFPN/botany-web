@@ -229,7 +229,9 @@ export const t = {
   /** The mock exam: the professor's kind of exam, tried at home. */
   mock: {
     title: 'امتحان آزمایشی',
-    about: 'مثل امتحان استاد: سوال تشریحی، با زمان، نمره از ۲۰.',
+    titleOf: (course: string) => `امتحان آزمایشی ${course}`,
+    // The grade keeps together at the end of a line.
+    about: 'مثل امتحان استاد: سوال تشریحی، با زمان، نمره\u00a0از\u00a0۲۰.',
     plan: (questions: number, chapters: number, minutes: number) =>
       `${faDigits(questions)} سوال از ${faDigits(chapters)} فصلِ خوانده‌شده، ${faDigits(minutes)} دقیقه`,
     start: 'شروع امتحان آزمایشی',

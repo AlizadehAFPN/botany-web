@@ -7,8 +7,9 @@ import { shelfOf, volumeScope } from '@/features/library/shelf';
 import type { ReadingMark } from '@/features/reader/next';
 
 import { tickResponse, scoreAnswers } from '../grading';
+import { trialMark } from '../likely';
 import { buildExamItems } from '../materialize';
-import { MINUTES_PER_QUESTION, MOCK_QUESTIONS, mockConfig, mockPlan } from '../mock';
+import { MINUTES_PER_QUESTION, MOCK_QUESTIONS, mockConfig, mockCourse, mockPlan } from '../mock';
 
 const catalog = seedCatalog();
 const jozve = shelfOf(catalog, 'plant-anatomy-physiology').find((volume) => volume.kind === 'jozve')!;
@@ -65,5 +66,17 @@ describe('mock exam', () => {
       item.kind === 'open' && item.key ? tickResponse(i % 2 === 0 ? item.key.map((_, j) => j) : [], item.key.length) : null,
     );
     expect(scoreAnswers(items, (i) => responses[i]).ratio).toBe(0.5);
+  });
+});
+
+describe('mockCourse', () => {
+  it('is the course of the volume the exam was made for', () => {
+    expect(mockCourse(catalog, scope)?.id).toBe('plant-anatomy-physiology');
+  });
+
+  it('is nothing for an exam of another kind, or of a course that is gone', () => {
+    expect(mockCourse(catalog, null)).toBeUndefined();
+    expect(mockCourse(catalog, trialMark('chemistry'))).toBeUndefined();
+    expect(mockCourse(catalog, 'book:gone:jozve')).toBeUndefined();
   });
 });

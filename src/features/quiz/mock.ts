@@ -5,6 +5,8 @@
  * more often (the exam's `weak` focus).
  */
 import type { Catalog } from '@/catalog/catalog';
+import { decodeScope } from '@/catalog/scope';
+import type { Course } from '@/catalog/types';
 import type { ReadingMark } from '@/features/reader/next';
 import { randomSeed } from '@/lib/random';
 
@@ -52,4 +54,10 @@ export function mockConfig(plan: MockPlan, scope: string, seed = randomSeed()): 
     seed,
     mock: scope,
   };
+}
+
+/** The course of the volume an exam was made for (AttemptSummary.mock), as the exam's title names only the volume; nothing for an exam of another kind. */
+export function mockCourse(catalog: Catalog, mock: string | null): Course | undefined {
+  const scope = mock === null ? null : decodeScope(catalog, mock);
+  return scope?.type === 'book' ? catalog.course(scope.courseId) : undefined;
 }

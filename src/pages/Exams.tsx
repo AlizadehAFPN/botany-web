@@ -45,7 +45,7 @@ export function ExamsPage() {
             {features.exams
               ? catalog.courses.map((course) => {
                   const notes = shelfOf(catalog, course.id).find((v) => v.kind === 'jozve');
-                  return notes ? <MockExamCard key={course.id} chapterIds={notes.chapterIds} scope={encodeScope(volumeScope(notes))} title={notes.title} /> : null;
+                  return notes ? <MockExamCard key={course.id} chapterIds={notes.chapterIds} scope={encodeScope(volumeScope(notes))} title={notes.title} course={course.title} /> : null;
                 })
               : null}
             {open.length > 0 ? (

@@ -1,17 +1,20 @@
 import { Link } from 'react-router';
 
+import { useCatalog } from '@/catalog/store';
 import { t } from '@/i18n/fa';
 import { faDate, faNumber } from '@/lib/format';
 import { confirm, IconButton, IconTile, SunDial, Surface, Text, TONES } from '@/ui';
 
 import { outOf20 } from '../grading';
 import { useDeleteAttempt } from '../hooks';
+import { mockCourse } from '../mock';
 import type { AttemptSummary } from '../types';
 import { gradeTone } from './MockExamCard';
 import styles from './quiz.module.css';
 
 /** Exams as rows: a row opens its exam (to go on with it, or its result), the bin at its end removes it. */
 export function AttemptList({ attempts }: { attempts: readonly AttemptSummary[] }) {
+  const catalog = useCatalog();
   const deleteAttempt = useDeleteAttempt();
   const remove = async (attempt: AttemptSummary) => {
     if (await confirm({ title: t.exams.deleteTitle, message: `${attempt.title}\n${t.exams.deleteMessage}`, confirm: t.common.delete, cancel: t.common.cancel, danger: true })) deleteAttempt.mutate(attempt.id);
@@ -20,6 +23,7 @@ export function AttemptList({ attempts }: { attempts: readonly AttemptSummary[] 
     <Surface className={styles.list}>
       {attempts.map((attempt) => {
         const finished = attempt.finishedAt !== null;
+        const facts = finished ? [faDate(attempt.finishedAt ?? attempt.startedAt), t.common.questions(attempt.total)] : [t.exams.answered(attempt.answeredCount, attempt.total)];
         return (
           <div key={attempt.id} className={styles.attempt}>
             {finished && attempt.score !== null ? (
@@ -40,7 +44,7 @@ export function AttemptList({ attempts }: { attempts: readonly AttemptSummary[] 
                 </Text>
               </Link>
               <Text as="p" variant="caption" color="muted">
-                {finished ? [faDate(attempt.finishedAt ?? attempt.startedAt), t.common.questions(attempt.total)].join(t.common.sep) : t.exams.answered(attempt.answeredCount, attempt.total)}
+                {[mockCourse(catalog, attempt.mock)?.title, ...facts].filter(Boolean).join(t.common.sep)}
               </Text>
             </div>
             {finished ? null : (

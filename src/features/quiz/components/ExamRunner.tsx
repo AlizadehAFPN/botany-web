@@ -57,6 +57,8 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
   const locked = submitted.has(position);
   const isLast = position === total - 1;
   const needsSubmit = immediate && !locked && waitsForSubmit(item);
+  /** The button that ends the exam is at the foot on the last question, unless an answer still waits there to be handed in; else it is above. */
+  const endsAtFoot = isLast && !needsSubmit;
 
   const persist = (pos: number, value: QuizResponse | null) =>
     saveAnswer(db, attempt.id, pos, attempt.items[pos], value, Date.now()).catch((e: unknown) => {
@@ -214,7 +216,7 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
               {faClock(remaining)}
             </span>
           ) : null}
-          {isLast ? null : (
+          {endsAtFoot ? null : (
             <Button variant="glass" icon="flag-outline" onClick={() => void confirmFinish()}>
               {t.exam.finish}
             </Button>
@@ -230,7 +232,7 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
             <Button size="lg" icon="checkmark" disabled={!isAnswered(response)} onClick={() => response && submit(position, response)}>
               {keyOf(item) ? t.exam.submitMarks : t.exam.submit}
             </Button>
-          ) : isLast ? (
+          ) : endsAtFoot ? (
             <Button size="lg" icon="flag" onClick={() => void confirmFinish()}>
               {t.exam.finish}
             </Button>

@@ -16,12 +16,14 @@ export interface MockExamCardProps {
   scope: string;
   /** The volume's name, for the exam's title. */
   title: string;
+  /** The course's name, where the cards of several courses stand together. */
+  course?: string;
 }
 
 export const gradeTone = (score: number) => (score >= 0.8 ? 'success' : score >= 0.5 ? 'warning' : 'danger');
 
 /** A volume's mock exam: the professor's kind of exam, tried at home, from the chapters read so far. Picks up an unfinished one, and shows how the last one went. */
-export function MockExamCard({ chapterIds, scope, title }: MockExamCardProps) {
+export function MockExamCard({ chapterIds, scope, title, course }: MockExamCardProps) {
   const catalog = useCatalog();
   const progress = useChapterProgress();
   const attempts = useAttempts();
@@ -33,8 +35,9 @@ export function MockExamCard({ chapterIds, scope, title }: MockExamCardProps) {
   const mine = attempts.data.filter((a) => a.mock === scope);
   const open = mine.find((a) => a.finishedAt === null);
   const last = mine.find((a) => a.finishedAt !== null && a.score !== null);
+  const name = course ? t.mock.titleOf(course) : t.mock.title;
   const start = async () => {
-    if (!(await confirm({ title: t.mock.confirmTitle, message: t.mock.confirmMessage(plan.count, plan.minutes), confirm: t.mock.go, cancel: t.common.cancel }))) return;
+    if (!(await confirm({ title: name, message: t.mock.confirmMessage(plan.count, plan.minutes), confirm: t.mock.go, cancel: t.common.cancel }))) return;
     const id = await create.mutateAsync({ config: mockConfig(plan, scope), title: t.mock.examTitle(title) });
     if (id) void navigate(`/exam/${id}`);
   };
@@ -44,8 +47,8 @@ export function MockExamCard({ chapterIds, scope, title }: MockExamCardProps) {
       <div className="row" style={{ gap: 14 }}>
         <IconTile icon="ribbon" tone="accent" size={48} />
         <div className="grow">
-          <Text as="h2" weight="bold">
-            {t.mock.title}
+          <Text as="h2" weight="bold" bidi className="balance">
+            {name}
           </Text>
           <Text as="p" variant="caption" color="muted">
             {t.mock.about}
