@@ -10,6 +10,9 @@ import { ExamDatesPage } from '@/pages/ExamDates';
 import { ExamResultPage } from '@/pages/ExamResult';
 import { ExamsPage } from '@/pages/Exams';
 import { LibraryPage } from '@/pages/Library';
+import { LikelyPage } from '@/pages/Likely';
+import { LikelyPartPage } from '@/pages/LikelyPart';
+import { LikelyQuestionPage } from '@/pages/LikelyQuestion';
 import { NewExamPage } from '@/pages/NewExam';
 import { NotFoundPage } from '@/pages/NotFound';
 import { PartPage } from '@/pages/Part';
@@ -48,6 +51,9 @@ export const createRouter = () =>
                 { path: 'course/:courseId', element: <CoursePage /> },
                 { path: 'course/:courseId/book/:bookId', element: <BookPage /> },
                 { path: 'course/:courseId/part/:index', element: <PartPage /> },
+                { path: 'course/:courseId/likely', element: <LikelyPage /> },
+                { path: 'course/:courseId/likely/part/:index', element: <LikelyPartPage /> },
+                { path: 'course/:courseId/likely/:questionId', element: <LikelyQuestionPage /> },
                 { path: 'chapter/:chapterId', element: <ChapterPage /> },
                 { path: 'exams', element: <ExamsPage /> },
                 { path: 'exam/new', element: <NewExamPage /> },

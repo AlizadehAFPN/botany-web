@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate, type To } from 'react-router';
+import { Link, useNavigate, type To } from 'react-router';
 
 import { AskButton } from '@/features/ask/components/AskButton';
 import { SyncButton } from '@/features/sync/SyncButton';
@@ -131,9 +131,10 @@ export function useScrolled(after = 8): boolean {
 /** Back to the page one came from; for a page opened by its address, to the one above it. */
 export function useGoBack(up: To): () => void {
   const navigate = useNavigate();
-  const { key } = useLocation();
   return () => {
-    if (key !== 'default') void navigate(-1);
+    // The router numbers its pages. One opened by its address is the first, and still is after going on in its place.
+    const { idx } = (window.history.state ?? {}) as { idx?: number };
+    if (idx) void navigate(-1);
     else void navigate(up, { replace: true });
   };
 }

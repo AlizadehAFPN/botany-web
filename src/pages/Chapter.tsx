@@ -14,6 +14,8 @@ import { reviewPath } from '@/features/library/components/Study';
 import { courseArt } from '@/features/library/courseArt';
 import { shelfOf } from '@/features/library/shelf';
 import { defaultExamConfig, useCreateExam } from '@/features/quiz/hooks';
+import { likelyIn, NO_FILTER } from '@/features/quiz/likely';
+import { likelyQuestionPath } from '@/features/quiz/likelyPaths';
 import { Contents, ContentsCard, useHeadingInView, useHeadings } from '@/features/reader/components/Contents';
 import styles from '@/features/reader/components/reader.module.css';
 import { ReadingLine } from '@/features/reader/components/ReadingLine';
@@ -217,7 +219,7 @@ function TextSize() {
   );
 }
 
-/** Where the text ends: ask, mark it read, and go on to the next chapter. */
+/** Where the text ends: ask, try its exam questions, mark it read, and go on to the next chapter. */
 function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
   const catalog = useCatalog();
   const dark = useDark();
@@ -229,6 +231,7 @@ function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
   const at = order.indexOf(chapter.id);
   const next = catalog.chapter(order[at + 1] ?? '');
   const previous = catalog.chapter(order[at - 1] ?? '');
+  const likely = features.exams ? likelyIn(catalog, [chapter.id]) : [];
   return (
     <div className={styles.end}>
       <Ornament />
@@ -246,6 +249,22 @@ function End({ chapter, study }: { chapter: Chapter; study: ChapterStudy }) {
           </span>
         </span>
       </Surface>
+      {likely.length > 0 ? (
+        <Surface padding={16} to={likelyQuestionPath(chapter.courseId, likely[0].id, { ...NO_FILTER, chapterId: chapter.id })}>
+          <span className={styles.way}>
+            <IconTile glyph="file-question-outline" tone="accent" size={44} />
+            <span className="col grow">
+              <Text weight="bold">{t.likely.ofChapter}</Text>
+              <Text variant="caption" color="muted">
+                {t.likely.ofChapterHint(likely.length)}
+              </Text>
+            </span>
+            <span className={styles.go}>
+              <Icon name="arrow-forward" size={18} />
+            </span>
+          </span>
+        </Surface>
+      ) : null}
       <Button size="lg" full variant={study.done ? 'tonal' : 'primary'} icon={study.done ? 'checkmark-circle' : 'checkmark-circle-outline'} onClick={study.toggleDone}>
         {study.done ? t.chapter.markedRead : t.chapter.markRead}
       </Button>

@@ -52,15 +52,3 @@
 .tally span { font-size: var(--t-label); color: var(--text-muted); }
 .after { display: flex; flex-wrap: wrap; gap: 10px; }
 .after > * { flex: 1; }
-
-/* The lesson, in a drawer beside the review. */
-.drawer { position: fixed; inset: 0; inset-inline-start: auto; margin: 0; width: min(760px, 100vw); height: 100dvh; max-height: none; border-radius: 0 40px 40px 0; overflow: hidden; }
-.drawer[open] { display: flex; flex-direction: column; animation: drawer-in 0.4s var(--ease-out); }
-@keyframes drawer-in { from { transform: translateX(-60px); opacity: 0; } }
-.drawerHead { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
-.drawerBody { flex: 1; overflow-y: auto; padding: 30px 36px 60px; overscroll-behavior: contain; }
-@media (max-width: 759.98px) {
-  .drawer { border-radius: 0; }
-  .drawerHead { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
-  .drawerBody { padding: 22px 20px 48px; }
-}

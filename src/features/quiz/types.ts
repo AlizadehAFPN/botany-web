@@ -51,9 +51,15 @@ export interface ExamConfig {
   /** Show right/wrong after each question, or only at the end. */
   feedback: 'immediate' | 'end';
   seed: number;
+  /** Exactly these bank questions, in this order, picked beforehand (likely.ts); `chapterIds` and `count` then only describe them. */
+  questionIds?: string[];
   /** Set when the exam re-asks the mistakes of an earlier attempt. */
   retryOf?: string;
-  /** Set on a mock exam («امتحان آزمایشی»): the scope of the volume it was made for, e.g. `book:<course>:jozve`. */
+  /**
+   * Set on a mock exam («امتحان آزمایشی»), to find it again: the scope of the volume it was made
+   * for, e.g. `book:<course>:jozve`, or `likely:<course>` when it is made of the course's likely
+   * exam questions.
+   */
   mock?: string;
 }
 
@@ -66,7 +72,7 @@ export interface AnswerRecord {
 export interface AttemptSummary {
   id: string;
   title: string;
-  /** The volume's scope, for a mock exam (ExamConfig.mock); null for any other exam. */
+  /** What a mock exam was made for (ExamConfig.mock); null for any other exam. */
   mock: string | null;
   startedAt: number;
   finishedAt: number | null;

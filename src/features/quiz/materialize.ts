@@ -116,6 +116,7 @@ export type WeaknessOf = (sourceId: string, origin: 'bank' | 'card') => number;
 /**
  * The questions of a new exam. A `weak` focus needs `weaknessOf` and picks each question
  * with a chance in proportion to its weakness; otherwise every question has the same chance.
+ * A config that names its questions asks exactly those.
  */
 export function buildExamItems(
   catalog: Catalog,
@@ -124,6 +125,7 @@ export function buildExamItems(
   writtenOnly = !features.choiceQuestions,
 ): QuizItem[] {
   const rng = createRng(config.seed);
+  if (config.questionIds) return config.questionIds.flatMap((id) => catalog.question(id) ?? []).map((q) => fromQuestion(q, rng));
   const pool = examPool(catalog, config, writtenOnly);
   // Distractors may come from anywhere in the courses involved, not only the chosen chapters.
   const courseIds = new Set(config.chapterIds.map((id) => catalog.chapter(id)?.courseId));

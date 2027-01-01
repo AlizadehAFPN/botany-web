@@ -19,6 +19,7 @@ export const queryKeys = {
   activity: ['progress', 'activity'] as const,
   dailyReviews: (since: number) => ['progress', 'daily-reviews', since] as const,
   examAverage: ['progress', 'exam-average'] as const,
+  lastAnswers: ['progress', 'last-answers'] as const,
   /** The courses one can study, and which ones are studied here (not progress: sync and joining change it). */
   courses: ['courses'] as const,
 };

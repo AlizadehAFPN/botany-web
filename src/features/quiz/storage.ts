@@ -2,6 +2,7 @@
 import { parseJson, write, type Db, type ExamAnswerRow, type ExamAttemptRow } from '@/db/database';
 
 import { grade, scoreAnswers } from './grading';
+import type { LastAnswer } from './likely';
 import type { AnswerRecord, Attempt, AttemptSummary, ExamConfig, Outcome, QuizItem, QuizResponse } from './types';
 import type { AnswerHistory } from './weakness';
 
@@ -122,6 +123,17 @@ export async function loadAnswerHistory(db: Db): Promise<Map<string, AnswerHisto
     history.set(a.source_id, { attempts: h.attempts + 1, misses: h.misses + MISS[a.outcome] });
   }
   return history;
+}
+
+/** The latest answer to every question ever answered, in any exam, finished or not. A skipped one counts for nothing. */
+export async function loadLastAnswers(db: Db): Promise<Map<string, LastAnswer>> {
+  const last = new Map<string, LastAnswer>();
+  for (const a of await db.getAll('exam_answer')) {
+    if (a.outcome === 'skipped') continue;
+    const before = last.get(a.source_id);
+    if (!before || a.answered_at > before.answeredAt) last.set(a.source_id, { outcome: a.outcome, answeredAt: a.answered_at });
+  }
+  return last;
 }
 
 /** Deletes an exam here, and (once synced) on the user's other devices. */

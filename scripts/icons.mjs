@@ -26,7 +26,7 @@ const GLYPHS = `
 bullseye-arrow land-plots school molecule flask dna bacteria virus mushroom ladybug bee grass layers-triple sprinkler-variant water weather-partly-cloudy earth greenhouse seed barley
 carrot fruit-cherries flower-tulip pine-tree spa microscope sprout tractor egg fish cow food-apple chart-bell-curve function-variant atom leaf map
 chart-line human-male-board laptop translate script-text run brain target tree check-bold pencil-outline text-search text-box-search cards-outline book-open-page-variant
-book-open-variant fire clipboard-text-outline trophy-outline white-balance-sunny seed-outline notebook-outline bookshelf cards leaf-maple
+book-open-variant fire clipboard-text-outline file-question-outline trophy-outline white-balance-sunny seed-outline notebook-outline bookshelf cards leaf-maple
 `.trim().split(/\s+/);
 
 const root = path.join(import.meta.dirname, '..');

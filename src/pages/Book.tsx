@@ -13,6 +13,7 @@ import { BookStudy, VolumeReadingCard } from '@/features/library/components/Stud
 import styles from '@/features/library/components/library.module.css';
 import { courseArt } from '@/features/library/courseArt';
 import { volumeOf, volumeParts, volumeReading, volumeScope, type Volume } from '@/features/library/shelf';
+import { LikelyCard } from '@/features/quiz/components/LikelyCard';
 import { MockExamCard } from '@/features/quiz/components/MockExamCard';
 import { useChapterProgress, useReadCount } from '@/features/reader/hooks';
 import { t } from '@/i18n/fa';
@@ -60,6 +61,7 @@ export function BookPage() {
         <div className={styles.bookSide}>
           <BookStudy volume={volume} now={now} />
           {reading && next ? <VolumeReadingCard chapter={next} kind={reading.kind} /> : progress.data && volume.kind !== 'glossary' ? <AllRead /> : null}
+          {volume.kind === 'jozve' ? <LikelyCard course={course} /> : null}
           {features.exams && volume.kind === 'jozve' ? <MockExamCard chapterIds={volume.chapterIds} scope={encodeScope(volumeScope(volume))} title={volume.title} /> : null}
           <GrowthCard chapterIds={volume.chapterIds} now={now} tint={tint} className={styles.last} />
         </div>

@@ -7,8 +7,9 @@ import { loadCardStates } from '@/features/flashcards/storage';
 import { randomId, randomSeed } from '@/lib/random';
 import { getSettings } from '@/settings/store';
 
+import type { LastAnswer } from './likely';
 import { buildExamItems, reshuffle, type WeaknessOf } from './materialize';
-import { createAttempt, deleteAttempt, listAttempts, loadAnswerHistory, loadAttempt } from './storage';
+import { createAttempt, deleteAttempt, listAttempts, loadAnswerHistory, loadAttempt, loadLastAnswers } from './storage';
 import type { Attempt, ExamConfig, Outcome } from './types';
 import { weakness } from './weakness';
 
@@ -30,6 +31,17 @@ export function useAttempts() {
   const db = useDb();
   return useQuery({ queryKey: queryKeys.attempts, queryFn: () => listAttempts(db) });
 }
+
+/** How each question went the last time it was asked, in any exam, by question id. */
+export function useLastAnswers() {
+  const db = useDb();
+  return useQuery({ queryKey: queryKeys.lastAnswers, queryFn: () => loadLastAnswers(db) });
+}
+
+const NONE: ReadonlyMap<string, LastAnswer> = new Map();
+
+/** The same, with nothing answered until it has been read: to show how questions stand. */
+export const useStandings = (): ReadonlyMap<string, LastAnswer> => useLastAnswers().data ?? NONE;
 
 /** One exam, always read fresh when a page opens it (`isFetchedAfterMount`): the runner takes its starting state from it once. */
 export function useAttempt(id: string) {

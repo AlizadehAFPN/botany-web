@@ -241,6 +241,58 @@ export const t = {
     examTitle: (volume: string) => `امتحان آزمایشی · ${volume}`,
   },
 
+  /** The likely questions of the written exam, as the course's content marks them. */
+  likely: {
+    title: 'سوالات امتحانی',
+    entry: (course: string, questions: number) => `${course}: ${faDigits(questions)} سوال تشریحی با حل کامل`,
+    intro: 'مسئله و سوال توضیحی از همهٔ بخش‌های جزوه، هر کدام با حل کامل.',
+    progress: (known: number, total: number) => `${faDigits(known)} از ${faDigits(total)} سوال را کامل جواب داده‌ای`,
+    trial: 'شروع امتحان آزمایشی',
+    trialResume: 'ادامهٔ امتحان آزمایشی',
+    trialPlan: (questions: number, parts: number, minutes: number) =>
+      `${faDigits(questions)} سوال از ${faDigits(parts)} بخش، ${faDigits(minutes)} دقیقه، نمره از ۲۰`,
+    trialTitle: (course: string) => `امتحان آزمایشی: ${course}`,
+    past: 'از امتحان ترم‌های قبل',
+    pastHint: 'این سوال‌ها را خود استاد از امتحان‌های قبلی فرستاده است.',
+    byPart: 'سوال‌های محتمل',
+    byPartHint: 'از روی جزوه و به سبک سوال‌های استاد نوشته شده‌اند. سوال واقعی امتحان نیستند.',
+    kind: 'نوع سوال',
+    kinds: { all: 'همه', problem: 'مسئله', explain: 'توضیحی' },
+    /** A kind with how many questions of it there are: «مسئله (۲۱۶)». */
+    kindCount: (kind: string, n: number) => `${kind} (${faDigits(n)})`,
+    priorityOnly: 'فقط سوال‌های مهم‌تر',
+    priorityHint: 'اگر وقت کم داری، از این‌ها شروع کن.',
+    priority: 'مهم‌تر',
+    pastMark: 'ترم قبل',
+    /** How many questions, and how many of them to practise first; one number when they are all such. */
+    partMeta: (questions: number, priority: number) => {
+      if (priority === 0) return `${faDigits(questions)} سوال`;
+      return priority === questions ? `${faDigits(questions)} سوال مهم‌تر` : `${faDigits(questions)} سوال، ${faDigits(priority)} تا مهم‌تر`;
+    },
+    parts: 'بخش‌های جزوه',
+    allParts: 'همهٔ بخش‌ها',
+    practise: (n: number) => `تمرین ${faDigits(n)} سوال از این بخش`,
+    practiseShort: (n: number) => `تمرین ${faDigits(n)} سوال`,
+    practiseHint: 'اول سوال‌هایی می‌آید که هنوز تمرین نکرده‌ای.',
+    practiceTitle: (part: string) => `تمرین: ${part}`,
+    none: 'با این انتخاب سوالی نیست.',
+    /** How a question went the last time it was asked. */
+    standing: { new: 'تمرین‌نشده', correct: 'کامل', partial: 'ناقص', wrong: 'نادرست', skipped: 'بی‌پاسخ' },
+    questionState: (i: number, standing: string) => `سوال ${faDigits(i)}، ${standing}`,
+    lastTime: 'آخرین بار',
+    solveFirst: 'اول خودت روی کاغذ جواب بده، بعد جواب را باز کن.',
+    showSolution: 'نمایش حل کامل',
+    showAnswer: 'نمایش جواب کامل',
+    solution: 'حل کامل',
+    answer: 'جواب کامل',
+    points: 'نکته‌هایی که نمره دارند',
+    lesson: 'درس‌نامهٔ این سوال',
+    nextPart: 'بخش بعدی',
+    previousPart: 'بخش قبلی',
+    ofChapter: 'سوالات امتحانی این فصل',
+    ofChapterHint: (n: number) => `${faDigits(n)} سوال تشریحی با حل کامل`,
+  },
+
   /** How far a set of cards has grown. */
   growth: {
     title: 'وضعیت کارت‌ها',
@@ -525,6 +577,7 @@ export const t = {
         { title: 'همه‌جا', keys: [['جست‌وجو', 'search', '/'], ['پرسش از جزوه', 'A'], ['بستن پنجره', 'Esc']] },
         { title: 'مرور', keys: [['نمایش جواب', 'Space'], ['امتیاز دادن', '1', '2', '3'], ['کارت‌های قبلی', '→'], ['متن درس', 'O'], ['ویرایش سوال', 'E']] },
         { title: 'آزمون', keys: [['نمایش یا ثبت جواب', 'Space'], ['انتخاب جواب یا نکته', '1', '…', '9'], ['سوال قبلی و بعدی', '→', '←']] },
+        { title: 'سوالات امتحانی', keys: [['نمایش جواب', 'Space'], ['سوال قبلی و بعدی', '→', '←'], ['متن درس', 'O']] },
       ],
     } as { title: string; groups: { title: string; keys: string[][] }[] },
   },

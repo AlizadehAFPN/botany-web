@@ -19,10 +19,14 @@
 
 .head { display: flex; flex-direction: column; gap: 6px; padding-top: 26px; margin-bottom: 6px; }
 .trail { display: flex; align-items: center; gap: 8px; min-height: 42px; min-width: 0; }
-.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-size: var(--t-label); font-weight: 600; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-size: var(--t-label); font-weight: 600; container: crumbs / inline-size; }
 .crumbs a { color: var(--ink-muted); padding: 4px 9px; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 0.15s, color 0.15s; }
 .crumbs svg { color: var(--ink-muted); opacity: 0.7; }
 @media (hover: hover) { .crumbs a:hover { color: var(--ink); background: rgb(252 255 245 / 0.13); } }
+/* A long trail (four pages above this one) in little room: its first pages go, and of the rest only the nearest is shortened. */
+.crumbs:has(> :nth-child(6)) > :not(:nth-last-child(3)) { flex: none; }
+@container crumbs (max-width: 600px) { .crumbs:has(> :nth-child(6)) > :nth-last-child(6), .crumbs:has(> :nth-child(6)) > :nth-last-child(5) > svg { display: none; } }
+@container crumbs (max-width: 500px) { .crumbs:has(> :nth-child(6)) > :nth-last-child(5), .crumbs:has(> :nth-child(6)) > :nth-last-child(4) > svg { display: none; } }
 .titleRow { display: flex; align-items: flex-end; gap: 14px; }
 .actions { display: flex; align-items: center; gap: 10px; flex: none; }
 .titleRow .actions { padding-bottom: 8px; }

@@ -3,9 +3,11 @@ import { encodeScope } from '@/catalog/scope';
 import { useCatalog } from '@/catalog/store';
 import { shelfOf, volumeScope } from '@/features/library/shelf';
 import { AttemptList } from '@/features/quiz/components/AttemptList';
+import { LikelyCard } from '@/features/quiz/components/LikelyCard';
 import { MockExamCard } from '@/features/quiz/components/MockExamCard';
 import styles from '@/features/quiz/components/quiz.module.css';
 import { useAttempts } from '@/features/quiz/hooks';
+import { likelyCourses } from '@/features/quiz/likely';
 import { t } from '@/i18n/fa';
 import { features } from '@/lib/features';
 import { Button, EmptyState, HeroCard, HeroChip, SectionHeader, Text } from '@/ui';
@@ -37,6 +39,9 @@ export function ExamsPage() {
                 {t.builder.title}
               </Button>
             </HeroCard>
+            {likelyCourses(catalog).map((course) => (
+              <LikelyCard key={course.id} course={course} />
+            ))}
             {features.exams
               ? catalog.courses.map((course) => {
                   const notes = shelfOf(catalog, course.id).find((v) => v.kind === 'jozve');
