@@ -37,7 +37,8 @@
 .bookTitles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .bookMeter { display: flex; align-items: center; gap: 16px; max-width: 460px; margin-top: 12px; }
-.bookGrid { display: grid; gap: var(--gap); }
+/* One column, and no wider than the page: a long line in a card would push it past the edge of a phone. */
+.bookGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .bookGrid > div { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 @container page (max-width: 899.98px) {
   .bookSide { display: contents !important; }
