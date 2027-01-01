@@ -77,6 +77,10 @@ ol {
   outline: 2.5px solid var(--primary);
   outline-offset: 2px;
 }
+/* Not something to press, only the place the keyboard goes on from. */
+div[tabindex='-1'] {
+  outline: none;
+}
 [data-scene] > :focus-visible,
 [data-glass] :focus-visible {
   outline-color: var(--on-scene-accent);

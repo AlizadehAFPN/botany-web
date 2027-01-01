@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 
-import { keyboardTaken } from '@/app/keyboard';
+import { keyboardTaken, takeFocus } from '@/app/keyboard';
 import { useBackCloses } from '@/app/overlays';
 import { Page, useGoBack, type Crumb } from '@/app/Page';
 import type { Catalog } from '@/catalog/catalog';
@@ -111,9 +111,7 @@ function Reading({ course, list, questions, at }: { course: Course; list: Likely
       if (e.code === 'ArrowLeft') return next && (() => go(next));
       if (e.code === 'ArrowRight') return previous && (() => go(previous));
       if (e.code === 'KeyO' && !e.shiftKey) return () => setPeeking(true);
-      // Enter is left to a link or a button in focus.
-      const open = e.code === 'Space' || (/Enter$/.test(e.code) && !document.activeElement?.matches('a, button'));
-      return open && !shown ? show : undefined;
+      return !shown && (e.code === 'Space' || /Enter$/.test(e.code)) ? show : undefined;
     })();
     if (!act) return;
     // A focused button would be pressed by the same key as well.
@@ -198,7 +196,7 @@ function Asked({ question }: { question: OpenQuestion }) {
   const scale = useSettings((s) => s.textScale);
   const outcome = useStandings().get(question.id)?.outcome;
   return (
-    <Surface className={styles.asked}>
+    <Surface ref={takeFocus} tabIndex={-1} className={styles.asked}>
       <div className={styles.askedHead}>
         <LikelyPills question={question} />
         {outcome ? (

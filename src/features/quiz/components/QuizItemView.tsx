@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 
+import { takeFocus } from '@/app/keyboard';
 import type { RichText } from '@/catalog/types';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
@@ -67,7 +68,13 @@ export function QuizItemView(props: QuizItemViewProps) {
   );
   return (
     <div className={inCard ? styles.inCard : styles.item}>
-      {inCard ? prompt : <Surface className={styles.prompt}>{prompt}</Surface>}
+      {inCard ? (
+        prompt
+      ) : (
+        <Surface ref={takeFocus} tabIndex={-1} className={styles.prompt}>
+          {prompt}
+        </Surface>
+      )}
       {item.kind === 'choice' ? <ChoiceBody {...props} item={item} /> : null}
       {item.kind === 'truefalse' ? <TrueFalseBody {...props} item={item} /> : null}
       {item.kind === 'open' ? keyOf(item) ? <KeyedBody {...props} item={item} /> : <OpenBody {...props} item={item} /> : null}

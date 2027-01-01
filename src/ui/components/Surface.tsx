@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefCallback } from 'react';
 import { Link, type To } from 'react-router';
 
 import { cx } from './cx';
@@ -14,6 +14,7 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   leaf?: boolean;
   muted?: boolean;
   padding?: number | string;
+  ref?: RefCallback<HTMLElement>;
 }
 
 /** A card of paper, laid over the forest. With `to` or `onClick` the whole of it can be clicked. */
