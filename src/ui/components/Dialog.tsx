@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { create } from 'zustand';
 
 import { t } from '@/i18n/fa';
@@ -24,10 +24,15 @@ export function Dialog({ children, onClose, label, className, style }: DialogPro
   useEffect(() => {
     close.current = onClose;
   });
-  useEffect(() => {
+  // Open before the effects of what is in it, which may want to measure or to take the focus.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      // In a list the focus starts at the entry one is at, not at the first.
+      dialog.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+    }
     const cancel = (e: Event) => {
       e.preventDefault();
       close.current();

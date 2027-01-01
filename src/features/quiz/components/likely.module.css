@@ -100,7 +100,7 @@
   .readerSide > * { position: sticky; inset-block-start: 20px; max-height: calc(100dvh - 40px); }
 }
 .map { padding: 18px 16px 16px; }
-.mapBody { display: flex; flex-direction: column; gap: 16px; min-height: 0; margin: -4px; padding: 4px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-line) 30%, transparent) transparent; }
+.mapBody { display: flex; flex-direction: column; gap: 16px; min-height: 0; margin: -6px; padding: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-line) 30%, transparent) transparent; }
 .leaves { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 7px; }
 
 /* The list, one click away where it has no room beside the question. */

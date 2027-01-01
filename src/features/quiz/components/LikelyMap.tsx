@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import type { OpenQuestion } from '@/catalog/types';
@@ -6,6 +5,7 @@ import { plainText } from '@/features/search/search';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
 import { cx, Text } from '@/ui';
+import { useCurrentInView } from '@/ui/currentInView';
 
 import { countKnown, type LastAnswer } from '../likely';
 import styles from './likely.module.css';
@@ -31,17 +31,7 @@ export interface LikelyMapProps {
 
 /** The questions read together, as numbered leaves chapter by chapter: how each one stands, and a way to any of them. */
 export function LikelyMap({ title, groups, currentId, answers, pathOf, onGo, panel }: LikelyMapProps) {
-  const body = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // Keeps the question being read in sight in a long list, without moving the page.
-    const box = body.current;
-    const leaf = box?.querySelector<HTMLElement>('[aria-current]');
-    if (!box || !leaf) return;
-    const { top, bottom } = leaf.getBoundingClientRect();
-    const frame = box.getBoundingClientRect();
-    if (top < frame.top || bottom > frame.bottom) box.scrollTo({ top: box.scrollTop + (top + bottom) / 2 - (frame.top + frame.bottom) / 2 });
-  }, [currentId]);
-
+  const body = useCurrentInView<HTMLDivElement>(currentId);
   const questions = groups.flatMap((group) => group.questions);
   const numbers = new Map(questions.map((q, i) => [q.id, i + 1]));
   return (

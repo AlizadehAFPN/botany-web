@@ -53,9 +53,9 @@ button.option:active { transform: scale(0.99); }
 .steps > * { flex: 1 1 0; }
 .steps > :nth-child(2) { flex-grow: 2.2; }
 @media (max-width: 520px) { .steps > :nth-child(odd) { flex: 0 0 auto; padding-inline: 19px; } .steps > :nth-child(odd) span { display: none; } }
-.navigator { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 34px 14px 34px 14px; }
+.navigator { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 34px 14px 34px 14px; max-height: calc(100dvh - 32px); }
 .panel { background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); max-height: calc(100dvh - 124px); }
-.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 7px; overflow-y: auto; margin: -4px; padding: 4px; scrollbar-width: thin; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 7px; overflow-y: auto; margin: -6px; padding: 6px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink-line) 30%, transparent) transparent; }
 .number { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px 13px 3px 13px; border: 1.5px solid var(--ink-line); color: var(--ink-muted); font-weight: 600; font-size: var(--t-label); font-variant-numeric: tabular-nums; transition: transform 0.18s var(--ease-out), background-color 0.18s; }
 .number[data-state] { border-color: transparent; color: #fff; }
 .number[data-state='answered'] { background: var(--ink-mark); color: var(--on-primary); }

@@ -27,6 +27,12 @@ function waitsForSubmit(item: QuizItem): boolean {
   return (item.kind === 'choice' && item.correct.length > 1) || keyOf(item) !== null;
 }
 
+/** The option that has the focus, by a click or by the keyboard: an answer, a grade, a point of a key. */
+function focusedOption(): HTMLButtonElement | null {
+  const focused = document.activeElement;
+  return focused instanceof HTMLButtonElement && focused.role ? focused : null;
+}
+
 export function ExamRunner({ attempt }: { attempt: Attempt }) {
   const db = useDb();
   const navigate = useNavigate();
@@ -101,6 +107,8 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
   };
 
   const submit = (pos: number, value: QuizResponse) => {
+    // The options are closed now, and in some browsers a closed button in focus swallows every key.
+    focusedOption()?.blur();
     setSubmitted((s) => new Set(s).add(pos));
     const outcome = grade(attempt.items[pos], value);
     if (outcome === 'correct') haptics.success();
@@ -147,8 +155,9 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
       const key = keyOf(item);
       const opened = item.kind !== 'open' || response !== null || (!key && revealed.has(position));
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
-        // A button in focus is pressed by its own key.
-        if (document.activeElement instanceof HTMLButtonElement && document.activeElement.role) return undefined;
+        // As in any form: Space presses the option in focus, unless it is the one picked already; Enter goes on once there is an answer.
+        const option = focusedOption();
+        if (option && (e.code === 'Space' ? option.role !== 'radio' || option.ariaChecked !== 'true' : !isAnswered(response))) return undefined;
         if (!opened && !locked) return key ? () => onChange(tickResponse([], key.length)) : reveal;
         if (needsSubmit && isAnswered(response)) return () => response && submit(position, response);
         if (isAnswered(response)) return isLast ? () => void confirmFinish() : () => go(position + 1);
@@ -156,10 +165,15 @@ export function ExamRunner({ attempt }: { attempt: Attempt }) {
       }
       const n = Number(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1] ?? 0) - 1;
       if (n < 0 || locked || !opened) return undefined;
-      if (key) return n < key.length ? () => onChange(togglePoint(item, response, n)) : undefined;
-      if (item.kind === 'choice') return n < item.options.length ? () => onChange(toggleChoice(item, response, n)) : undefined;
-      if (item.kind === 'truefalse') return n < 2 ? () => onChange({ kind: 'truefalse', value: n === 0 }) : undefined;
-      return n < SELF_GRADES.length ? () => onChange({ kind: 'open', selfGrade: SELF_GRADES[n].value }) : undefined;
+      const pick = (value: QuizResponse) => () => {
+        // Otherwise the next Space would press an option clicked before, and change the answer back.
+        focusedOption()?.blur();
+        onChange(value);
+      };
+      if (key) return n < key.length ? pick(togglePoint(item, response, n)) : undefined;
+      if (item.kind === 'choice') return n < item.options.length ? pick(toggleChoice(item, response, n)) : undefined;
+      if (item.kind === 'truefalse') return n < 2 ? pick({ kind: 'truefalse', value: n === 0 }) : undefined;
+      return n < SELF_GRADES.length ? pick({ kind: 'open', selfGrade: SELF_GRADES[n].value }) : undefined;
     })();
     if (!act) return;
     e.preventDefault();

@@ -71,23 +71,24 @@ export function Contents({ headings, current, onGo }: { headings: readonly Headi
   }, [current]);
   return (
     <nav ref={list} aria-label={t.chapter.contents} className={styles.entries}>
-      <span className={styles.stem} aria-hidden />
-      {headings.map((heading, i) => (
-        <button
-          key={heading.id}
-          type="button"
-          dir="auto"
-          className={styles.entry}
-          data-level={heading.level}
-          data-passed={i < current || undefined}
-          aria-current={i === current ? 'location' : undefined}
-          onClick={() => {
-            onGo?.();
-            document.getElementById(heading.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}>
-          {heading.title}
-        </button>
-      ))}
+      <div className={styles.stem}>
+        {headings.map((heading, i) => (
+          <button
+            key={heading.id}
+            type="button"
+            dir="auto"
+            className={styles.entry}
+            data-level={heading.level}
+            data-passed={i < current || undefined}
+            aria-current={i === current ? 'location' : undefined}
+            onClick={() => {
+              onGo?.();
+              document.getElementById(heading.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}>
+            {heading.title}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
