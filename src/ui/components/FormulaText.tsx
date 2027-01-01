@@ -35,8 +35,18 @@ export function FormulaText({ text, render = (piece) => piece }: FormulaTextProp
   );
 }
 
+/** The invisible marks a formula stands between in the text. */
+const MARKS = /[\u2066-\u2069]/g;
+
+/**
+ * The marks go around the parts, never into one: a part is a box of its own, and with one mark in it
+ * the other stays open to the end of the line, where it takes the comma after the formula to its front.
+ */
 function FormulaView({ formula, render }: { formula: Formula; render: (piece: string) => ReactNode }) {
-  const show = (piece: string) => (piece.length > LONG ? <span className={styles.loose}>{render(piece)}</span> : render(piece));
+  const show = (marked: string) => {
+    const piece = marked.replace(MARKS, '');
+    return piece.length > LONG ? <span className={styles.loose}>{render(piece)}</span> : render(piece);
+  };
   const withCuts = (pieces: ReactNode[]) =>
     pieces.map((piece, i) => (
       <Fragment key={i}>
@@ -46,7 +56,9 @@ function FormulaView({ formula, render }: { formula: Formula; render: (piece: st
     ));
   return (
     <bdi dir="ltr">
+      {'\u2066'}
       {withCuts(formula.map((part) => (part.length > 1 ? <span className={styles.part}>{withCuts(part.map(show))}</span> : show(part[0]))))}
+      {'\u2069'}
     </bdi>
   );
 }

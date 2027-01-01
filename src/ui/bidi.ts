@@ -95,11 +95,11 @@ export type FormulaWord = (string | Formula)[];
 const FORMULA_WORD = /[^ \n\u2066-\u2069]*(?:[\u2066-\u2068][^\u2066-\u2069]*\u2069[^ \n\u2066-\u2069]*)+/g;
 const FORMULA = /([\u2066-\u2068][^\u2066-\u2069]*\u2069)/;
 /** A formula no line is ever cut in: letters and digits side by side, as in «H₂O» or «Ca²⁺». */
-const ONE_PIECE = /^[\u2066-\u2068][\p{L}\p{M}\p{N}⁺⁻₊₋.]*\u2069$/u;
+const ONE_PIECE = /^[\u2066-\u2068][\p{L}\p{M}\p{N}⁺⁻₊₋.٫]*\u2069$/u;
 
 const RELATION = / (?=[=≈≠∝<>≤≥→⇌↔])/;
-/** «4.2 × 10⁻³» is one number, and is not cut at its sign. */
-const OPERATOR = / (?=[+−×÷±·](?!\s10[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻])|\/ )/;
+/** «4.2 × 10⁻³» is one number, in Persian digits too, and is not cut at its sign. */
+const OPERATOR = / (?=[+−×÷±·](?!\s(?:10|۱۰)[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻])|\/ )/;
 /** A part no longer than this (in characters) fits in any line, and in any column of a table. */
 const SHORT = 16;
 

@@ -84,6 +84,12 @@ describe('splitFormulas', () => {
     ]);
   });
 
+  it('knows a decimal number and a power of ten in Persian digits', () => {
+    const text = `عدد ${iso('۱٫۲۵')} است`;
+    expect(splitFormulas(text)).toEqual([text]);
+    expect(splitFormulas(iso('x = ۲٫۵ × ۱۰⁻⁴ + ۳٫۵ × ۱۰⁻⁴'))).toEqual([[[['\u2066x'], ['= ۲٫۵ × ۱۰⁻⁴', '+ ۳٫۵ × ۱۰⁻⁴\u2069']]]]);
+  });
+
   it('loses nothing but the spaces it cuts at', () => {
     const text = `الف ${iso('a + b = c')}، ب (${iso('x / y / z + 1000 × 2000 → 3')}): ج`;
     const whole = splitFormulas(text)
