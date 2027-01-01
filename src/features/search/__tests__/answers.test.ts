@@ -71,22 +71,23 @@ describe('findAnswers', () => {
 });
 
 describe('a thing by its scientific or its Persian name', () => {
-  it.each<[string, string]>([
+  it.each<[string, string, number?]>([
     ['نوکلئوپلاسم از چی تشکیل شده', 'شیره هسته از چی تشکیل شده'],
     ['نوکلئوپلاسم چیست', 'شیره هسته چیست'],
     ['نوکلئوپلاسم چیست', 'نوکلیوپلاسم چیست'],
     ['ضخامت غشای پلاسمایی', 'ضخامت پلاسمالما'],
-    ['کلروپلاست چند غشا دارد', 'سبزدیسه چند غشا دارد'],
+    // Four books say how many membranes it has, so the same few lines come in another order.
+    ['کلروپلاست چند غشا دارد', 'سبزدیسه چند غشا دارد', 4],
     ['میتوکندری چیست', 'راکیزه چیست'],
     ['دیواره اولیه از چه ساخته شده', 'دیواره نخستین از چه ساخته شده'],
     ['تیغه میانی چیست', 'لاملای میانی چیست'],
     ['رادیواکتیویته چیست', 'پرتوزایی چیست'],
-  ])('«%s» and «%s» find the same place', (one, other) => {
+  ])('«%s» and «%s» find the same place', (one, other, within = 3) => {
     const first = findAnswers(index, one).passages[0];
     expect(first).toBeDefined();
     // Several books say the same thing, so near-equal answers may swap places: the best answer for one
     // name is among the first answers for the other.
-    expect(findAnswers(index, other).passages.slice(0, 3).map(where)).toContain(where(first));
+    expect(findAnswers(index, other).passages.slice(0, within).map(where)).toContain(where(first));
   });
 
   it('finds the line that gives the other name', () => {
