@@ -15,7 +15,8 @@ import type { Chapter, Flashcard } from '@/catalog/types';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
 import { Button, cx, Divider, EmptyState, Icon, IconButton, Kbd, Pill, Text } from '@/ui';
-import { detectDirection, keepTermsTogether, type Direction } from '@/ui/bidi';
+import { detectDirection, joinPunctuation, keepTermsTogether, type Direction } from '@/ui/bidi';
+import { FormulaText } from '@/ui/components/FormulaText';
 import { RichContent } from '@/ui/rich/RichContent';
 
 import { answerIndex, findAnswers, NO_ANSWERS, type AnswerIndex, type PassageAnswer } from '../answers';
@@ -285,12 +286,10 @@ function MarkedLine({ line, dir, matched, best, muted, lines }: { line: Line; di
       className={cx(styles.line, best && styles.best, muted && styles.other, lines && 'clamp')}
       style={{ paddingInlineStart: line.depth > 0 ? 14 * line.depth : undefined, ...(lines ? { '--lines': lines } : null) } as React.CSSProperties}>
       {marker ? <span className={styles.marker}>{marker} </span> : null}
-      {line.runs.map((run, r) =>
-        markWords(keepTermsTogether(run.text), matched).map((piece, i) => {
-          const text = run.bold ? <strong>{piece.text}</strong> : piece.text;
-          return piece.mark ? <mark key={`${r}.${i}`}>{text}</mark> : <span key={`${r}.${i}`}>{text}</span>;
-        }),
-      )}
+      {joinPunctuation(line.runs).map((run, r) => {
+        const text = <FormulaText text={keepTermsTogether(run.text)} render={(piece) => markWords(piece, matched).map((part, i) => (part.mark ? <mark key={i}>{part.text}</mark> : part.text))} />;
+        return <span key={r}>{run.bold ? <strong>{text}</strong> : text}</span>;
+      })}
     </p>
   );
 }

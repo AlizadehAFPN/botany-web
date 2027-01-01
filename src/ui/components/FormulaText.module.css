@@ -1,0 +1,9 @@
+/* A word with a formula in it, and a long part of a formula, move to the next line as one, and wrap only when wider than the line. */
+.word, .part { display: inline-block; max-width: 100%; white-space: nowrap; vertical-align: baseline; }
+/* The lines of one that wraps start where those of the paragraph around it do. */
+.word { text-align: -webkit-match-parent; text-align: match-parent; }
+/* Only the spaces that may be cut at let a line end. */
+.cut, .loose { white-space: normal; }
+/* In a title that is held to one line, neither do they. */
+:global(.one-line) :is(.word, .part) { max-width: none; }
+:global(.one-line) :is(.cut, .loose) { white-space: inherit; }

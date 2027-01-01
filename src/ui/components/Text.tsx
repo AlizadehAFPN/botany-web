@@ -3,6 +3,7 @@ import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from 'reac
 import { detectDirection } from '@/ui/bidi';
 
 import { cx } from './cx';
+import { FormulaText } from './FormulaText';
 
 export type TextVariant = 'caption' | 'label' | 'body' | 'reading' | 'title' | 'headline' | 'display' | 'hero';
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
@@ -37,7 +38,7 @@ export function Text({ as: Tag = 'span', variant = 'body', weight = 'regular', c
       dir={dir}
       className={cx(`t-${variant} w-${weight} c-${color}`, lines === 1 ? 'one-line' : lines ? 'clamp' : null, center && 'center', tabular && 'tabular', className)}
       style={lines && lines > 1 ? ({ '--lines': lines, ...style } as CSSProperties) : style}>
-      {children}
+      {typeof children === 'string' ? <FormulaText text={children} /> : children}
     </Tag>
   );
 }

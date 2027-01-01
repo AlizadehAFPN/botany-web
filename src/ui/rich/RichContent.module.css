@@ -32,10 +32,13 @@
 .inlineCode { font-family: var(--mono); font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 0.35em; background: var(--code); }
 .link { color: var(--info); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 
-.tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
-.table { width: 100%; border-collapse: collapse; font-size: 0.86em; line-height: 1.75; }
-.table th, .table td { min-width: 7.4em; padding: 0.65em 0.95em; text-align: start; vertical-align: top; }
-.table[data-few] th, .table[data-few] td { min-width: 10em; }
+/* A column is never narrower than its longest word, and where there is little room never than half its share of it: a longer
+   word or a formula beside it takes the rest. Only a table whose words do not fit side by side scrolls sideways. */
+.tableWrap { container-type: inline-size; overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.table { --half-share: calc(50cqi / var(--columns)); width: 100%; border-collapse: collapse; font-size: 0.86em; line-height: 1.75; }
+.table th, .table td { min-width: min(var(--half-share), 7.4em); padding: 0.65em 0.95em; text-align: start; vertical-align: top; }
+.table[data-few] th, .table[data-few] td { min-width: min(var(--half-share), 10em); }
+@container (max-width: 460px) { .table th, .table td { padding-inline: 0.5em; } }
 .table th { background: var(--primary-soft); color: var(--primary-strong); font-weight: 700; }
 .table th + th, .table td + td { border-inline-start: 1px solid var(--border); }
 .table tbody tr + tr td { border-top: 1px solid var(--border); }

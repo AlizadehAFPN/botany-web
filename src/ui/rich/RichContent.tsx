@@ -11,9 +11,10 @@ import { useCatalog } from '@/catalog/store';
 import type { Block, CalloutVariant, Inline, RichText } from '@/catalog/types';
 import { t } from '@/i18n/fa';
 import { faDigits } from '@/lib/format';
-import { detectDirection, keepTermsTogether, type Direction } from '@/ui/bidi';
+import { detectDirection, joinPunctuation, keepTermsTogether, type Direction } from '@/ui/bidi';
 import { Ornament } from '@/ui/components/Controls';
 import { cx } from '@/ui/components/cx';
+import { FormulaText } from '@/ui/components/FormulaText';
 import { Icon, type IconName } from '@/ui/components/Icon';
 
 import { InteractiveFigure } from './InteractiveFigure';
@@ -233,7 +234,7 @@ function BlockView({ block, ctx, id }: { block: Block; ctx: Ctx; id?: string }) 
       const dir = detectDirection(blocksText([block]), ctx.dir);
       return (
         <div dir={dir} className={styles.tableWrap}>
-          <table className={styles.table} data-few={block.header.length <= 2 || undefined}>
+          <table className={styles.table} data-few={block.header.length <= 2 || undefined} style={{ '--columns': block.header.length } as CSSProperties}>
             <thead>
               <tr>
                 {block.header.map((cell, i) => (
@@ -268,8 +269,8 @@ function BlockView({ block, ctx, id }: { block: Block; ctx: Ctx; id?: string }) 
 const SAFE_LINK = /^(https?:|mailto:)/i;
 
 export function Inlines({ content }: { content: Inline[] }) {
-  return content.map((run, i) => {
-    let node: ReactNode = keepTermsTogether(run.text);
+  return joinPunctuation(content).map((run, i) => {
+    let node: ReactNode = <FormulaText text={keepTermsTogether(run.text)} />;
     if (run.code) node = <code className={styles.inlineCode}>{node}</code>;
     if (run.bold) node = <strong>{node}</strong>;
     if (run.italic) node = <em>{node}</em>;

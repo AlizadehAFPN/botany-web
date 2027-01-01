@@ -80,3 +80,82 @@ const PARENTHESIZED_TERM = /\(([A-Za-z][A-Za-z0-9.\- ]*)\)/g;
 export function keepTermsTogether(text: string): string {
   return text.replace(PARENTHESIZED_TERM, (term) => term.replace(/ /g, '\u00A0'));
 }
+
+/**
+ * A formula in the parts a line too narrow for it is cut in, as a hand would cut it: before a sign
+ * of relation, «(8.4 × 10⁻³) ÷ 2» and below it «= 4.2 × 10⁻³ mol»; and only a part that is still
+ * too wide before an operator.
+ */
+export type Formula = string[][];
+
+/** A word of a text with the formulas in it, such as «(H₂O + CO₂)،»: where the whole fits in a line, it stands on one. */
+export type FormulaWord = (string | Formula)[];
+
+/** What no space divides and has a formula in it. */
+const FORMULA_WORD = /[^ \n\u2066-\u2069]*(?:[\u2066-\u2068][^\u2066-\u2069]*\u2069[^ \n\u2066-\u2069]*)+/g;
+const FORMULA = /([\u2066-\u2068][^\u2066-\u2069]*\u2069)/;
+/** A formula no line is ever cut in: letters and digits side by side, as in «H₂O» or «Ca²⁺». */
+const ONE_PIECE = /^[\u2066-\u2068][\p{L}\p{M}\p{N}⁺⁻₊₋.]*\u2069$/u;
+
+const RELATION = / (?=[=≈≠∝<>≤≥→⇌↔])/;
+/** «4.2 × 10⁻³» is one number, and is not cut at its sign. */
+const OPERATOR = / (?=[+−×÷±·](?!\s10[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻])|\/ )/;
+/** A part no longer than this (in characters) fits in any line, and in any column of a table. */
+const SHORT = 16;
+
+/**
+ * Takes a text apart into plain text and the words with a formula in them that a line could be cut
+ * in. In a right-to-left paragraph such a formula goes on at the far end of the next line, and its
+ * two halves are hard to read as one.
+ */
+export function splitFormulas(text: string): (string | FormulaWord)[] {
+  const pieces: (string | FormulaWord)[] = [];
+  let plain = '';
+  let end = 0;
+  for (const match of text.matchAll(FORMULA_WORD)) {
+    plain += text.slice(end, match.index);
+    end = match.index + match[0].length;
+    const word = match[0].split(FORMULA).filter((part) => part !== '');
+    if (word.every((part) => !FORMULA.test(part) || ONE_PIECE.test(part))) {
+      plain += match[0];
+      continue;
+    }
+    if (plain) pieces.push(plain);
+    plain = '';
+    pieces.push(word.map((part) => (FORMULA.test(part) ? formulaParts(part) : part)));
+  }
+  plain += text.slice(end);
+  if (plain) pieces.push(plain);
+  return pieces;
+}
+
+function formulaParts(formula: string): Formula {
+  return formula.split(RELATION).map((part) => (part.length > SHORT ? part.split(OPERATOR) : [part]));
+}
+
+/** Punctuation that stands right after a formula, and right before one. */
+const AFTER = /^[^\s\u2066-\u2069\p{L}\p{N}]+/u;
+const BEFORE = /[(«[]+$/;
+
+/**
+ * Gives a formula the punctuation that stands right against it, where the two are in different runs
+ * of a line («**H₂O + CO₂**،» is a bold run and a plain one): a comma left to the next run could
+ * open the next line by itself.
+ */
+export function joinPunctuation<T extends { text: string }>(runs: readonly T[]): readonly T[] {
+  if (runs.length < 2 || !runs.some((run) => run.text.includes('\u2069'))) return runs;
+  const joined = runs.map((run) => ({ ...run }));
+  for (let i = 1; i < joined.length; i++) {
+    const [before, after] = [joined[i - 1], joined[i]];
+    if (before.text.endsWith('\u2069')) {
+      const mark = AFTER.exec(after.text)?.[0] ?? '';
+      before.text += mark;
+      after.text = after.text.slice(mark.length);
+    } else if (/^[\u2066-\u2068]/.test(after.text)) {
+      const mark = BEFORE.exec(before.text)?.[0] ?? '';
+      before.text = before.text.slice(0, before.text.length - mark.length);
+      after.text = mark + after.text;
+    }
+  }
+  return joined.filter((run) => run.text !== '');
+}
